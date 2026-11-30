@@ -53,6 +53,8 @@ interface RoomData {
   /** which card game this room plays (older rooms are Remi) */
   kind?: 'remi' | 'septica';
   septica?: SepticaOpts;
+  /** matches won by each human in this room ("clasamentul serii") */
+  series?: { pid: string; name: string; wins: number; played: number }[];
 }
 
 const BOT_NAMES = ['Bot Ionel', 'Bot Maria', 'Bot Vasile', 'Bot Elena', 'Bot Costel', 'Bot Ana'];
@@ -585,6 +587,15 @@ export class RemiRoom extends DurableObject<Env> {
     if (g.phase === 'MATCH_FINISHED' && r.status === 'PLAYING') {
       r.status = 'FINISHED';
       for (const x of r.members) x.autoplay = false;
+      const winSeats: number[] = r.kind === 'septica' ? ((g as any).result?.winners ?? []) : g.winner !== null ? [g.winner] : [];
+      r.series = r.series ?? [];
+      r.gameSeatPids.forEach((pid, seat) => {
+        if (!pid) return;
+        const mm = this.member(pid); if (!mm) return;
+        let e = r.series!.find((x) => x.pid === pid);
+        if (!e) { e = { pid, name: mm.name, wins: 0, played: 0 }; r.series!.push(e); }
+        e.name = mm.name; e.played++; if (winSeats.includes(seat)) e.wins++;
+      });
       const w = g.winner !== null ? g.seats[g.winner].name : 'egalitate';
       this.sys(`Partida s-a încheiat. Câștigător: ${w}.`);
       await this.record();
@@ -850,7 +861,7 @@ export class RemiRoom extends DurableObject<Env> {
     });
     return { code: r.code, status: r.status, hostPid: r.hostPid, config: r.status === 'LOBBY' ? r.config : r.matchConfig ?? r.config, locked: r.status !== 'LOBBY',
       seats: r.seats, members, chat: r.chat.slice(-40), vote: r.vote, pausedUntil: r.pausedUntil, nextReady: r.nextReady,
-      declines: (r.declines ?? []).filter((d) => d.until > now), gameSeatPids: r.gameSeatPids, matchNo: r.matchNo, maintenance: false, serverTime: now, mode: r.mode, scenario: r.scenario, kind: r.kind ?? 'remi', septica: r.septica, };
+      declines: (r.declines ?? []).filter((d) => d.until > now), gameSeatPids: r.gameSeatPids, matchNo: r.matchNo, maintenance: false, serverTime: now, mode: r.mode, scenario: r.scenario, kind: r.kind ?? 'remi', septica: r.septica, series: r.series ?? [] };
   }
 
   sendState(ws: WebSocket, m: Member) {

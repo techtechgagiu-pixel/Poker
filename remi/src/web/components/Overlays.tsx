@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore, useMedia, defaultSettings } from '../store';
 import { useT, TKey } from '../i18n';
+import { Series } from './Series';
 import { useClickOutside } from '../useOutside';
 import { send } from '../net';
 import { Tile } from './Tile';
@@ -94,6 +95,7 @@ export function MatchResult() {
               <td className="small">{Object.entries(s.stats.categories).map(([k, n]) => `${t(('cat_' + k) as TKey)} ×${n}`).join(', ') || '—'}</td></tr>
           ))}</tbody>
         </table>
+        <Series />
         <p className="muted">{t('rounds')}: {v.round} · {t('duration')}: {mins} min</p>
         <div className="modal-actions">
           <AddChips />

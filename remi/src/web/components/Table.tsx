@@ -13,6 +13,7 @@ import type { GameView } from '../../engine/view';
 import type { RoomConfig } from '../../engine/config';
 import { AddChips, RoundResult, MatchResult, VoteDialog, ChatPanel, SettingsDrawer, HintsPanel, Diagnostics, PausedBanner, SavedBanner } from './Overlays';
 import { PlayerAvatar } from './Media';
+import { MediaDiag } from './MediaDiag';
 import { sfx } from '../sound';
 import { onPad } from '../gamepad';
 import { useClickOutside } from '../useOutside';
@@ -600,10 +601,13 @@ export function MediaButtons() {
   const room = useStore((s) => s.room)!;
   const you = useStore((s) => s.you)!;
   const { micOn, camOn } = useMedia();
+  const [diag, setDiag] = useState(false);
   if (you.role !== 'player' || (!room.config.voice && !room.config.video)) return null;
   const load = () => import('../media');
   return (
     <>
+      <button className="tb-btn" data-toggle="mediadiag" onClick={() => setDiag((x) => !x)} title="Diagnostic" aria-label="Diagnostic" data-nav="btn">🩺</button>
+      {diag && <MediaDiag onClose={() => setDiag(false)} />}
       {room.config.voice && <button className={`tb-btn ${micOn ? 'on' : ''}`} onClick={async () => (await load()).toggleMic()} title="Microfon" data-nav="btn"><span className={micOn ? '' : 'off'}>🎤</span></button>}
       {room.config.video && <button className={`tb-btn ${camOn ? 'on' : ''}`} onClick={async () => (await load()).toggleCam()} title="Cameră" data-nav="btn"><span className={camOn ? '' : 'off'}>📷</span></button>}
     </>

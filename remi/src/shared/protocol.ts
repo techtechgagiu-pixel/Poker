@@ -36,6 +36,8 @@ export interface RoomView {
   /** card game played in this room */
   kind?: 'remi' | 'septica';
   septica?: SepticaOpts;
+  /** matches won per human in this room */
+  series?: { pid: string; name: string; wins: number; played: number }[];
   serverTime: number;
 }
 

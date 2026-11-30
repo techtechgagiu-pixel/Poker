@@ -31,6 +31,7 @@ const ok = (n, p, i = '') => { if (!p) fails++; console.log(`${p ? 'PASS' : 'FAI
     ok(`${n} players: bot game reaches the end`, await until(async () => (await st(p)).sg?.phase === 'MATCH_FINISHED', 120000));
     const f = await st(p); ok(`${n} players: 8 points distributed`, f.sg.result.points.reduce((a, c) => a + c, 0) === 8 && f.sg.result.cards.reduce((a, c) => a + c, 0) === 32);
     ok(`${n} players: result modal`, await p.locator('.modal.result').count() === 1);
+    ok(`${n} players: session standings shown`, await p.locator('.modal.result .series-box').count() === 1);
     await p.context().close();
   }
 
@@ -59,6 +60,9 @@ const ok = (n, p, i = '') => { if (!p) fails++; console.log(`${p ? 'PASS' : 'FAI
     ok(`Septică: player ${i + 1} sees and hears the other 3`, good, JSON.stringify((await remote(p)).map((x) => x.state[0] + (x.video ? 'V' : '-') + (x.audio ? 'A' : '-'))));
   }
   for (const [i, p] of P.entries()) ok(`Septică: player ${i + 1}: three video frames render in the shields`, await until(async () => (await p.evaluate(() => [...document.querySelectorAll('.sept-seat .sept-badge video')].filter((v) => v.videoWidth > 0 && !v.paused).length)) === 3, 15000));
+  await P[0].locator('[data-toggle="mediadiag"]').click();
+  ok('diagnostics panel lists the 3 other players as connected', await until(async () => (await P[0].locator('.media-diag tbody tr').count()) === 3 && (await P[0].locator('.media-diag tbody tr', { hasText: 'connected' }).count()) === 3, 10000));
+  await P[0].locator('.media-diag button[aria-label="close"]').click();
   // leaving the table: a robot takes over
   await P[3].locator('.table-menu button').first().click(); P[3].once('dialog', (d) => d.accept());
   await P[3].getByRole('button', { name: /Părăsesc masa/ }).click();

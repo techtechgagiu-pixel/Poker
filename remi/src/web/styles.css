@@ -613,3 +613,6 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
 @media (max-height: 520px) { .sept-seat.left, .sept-seat.right { top: 10%; } .sept-hand { padding-top: 14px; } }
 .sept-top .table-menu { width: auto; grid-column: auto; }
 .sept-top .table-menu-pop { bottom: auto; top: calc(100% + 6px); }
+.series-box { margin: 10px 0; } .series-box h4 { margin: 4px 0; color: var(--gold); }
+.media-diag { position: fixed; top: 60px; right: 12px; z-index: 120; width: min(420px, calc(100vw - 24px)); background: var(--panel); color: var(--ink); border: 1px solid var(--gold-2); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); font-size: 14px; }
+.media-diag .tip { color: var(--gold); margin: 6px 0 0; }

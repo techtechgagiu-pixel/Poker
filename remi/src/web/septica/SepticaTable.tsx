@@ -4,6 +4,7 @@ import { send, sact } from '../net';
 import { PlayerAvatar } from '../components/Media';
 import { ChatPanel, VoteDialog, SettingsDrawer } from '../components/Overlays';
 import { AutoButton, ChatBadge, MediaButtons, PeoplePanel } from '../components/Table';
+import { Series } from '../components/Series';
 import { useClickOutside } from '../useOutside';
 import { cardRank, cardSuit, isPointCard, type SepticaView } from '../../engine/septica';
 
@@ -142,6 +143,7 @@ function SepticaResult({ v }: { v: SepticaView }) {
         {r.teamPoints && <p>{L('Echipa 1+3', 'Team 1+3')}: <b>{r.teamPoints[0]}</b> · {L('Echipa 2+4', 'Team 2+4')}: <b>{r.teamPoints[1]}</b></p>}
         <table className="score-table"><thead><tr><th>#</th><th /><th>{L('Puncte', 'Points')}</th><th>{L('Cărți', 'Cards')}</th></tr></thead>
           <tbody>{order.map((s, i) => <tr key={s.seat}><td>{i + 1}</td><td>{s.name}</td><td>{r.points[s.seat]}</td><td>{r.cards[s.seat]}</td></tr>)}</tbody></table>
+        <Series />
         <div className="modal-actions">
           {you.isHost && <button className="btn-gold big" onClick={() => send({ t: 'rematch' })}>{L('Revanșă', 'Rematch')}</button>}
           {!you.isHost && <span className="muted">{L('Așteaptă gazda', 'Waiting for the host')}</span>}
