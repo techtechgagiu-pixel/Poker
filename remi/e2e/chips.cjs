@@ -11,7 +11,7 @@ const ok = (n, p, i = '') => { if (!p) fails++; console.log(`${p ? 'PASS' : 'FAI
     return (await fetch('/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json', 'x-guest': 'chips-' + Date.now() }, body: JSON.stringify({ name: 'Ana', mode: 'bots', config: { ...d.config, startingScore: 1, turnSeconds: 5, nextRoundSeconds: 60, rebuy: { enabled: true, amount: 40, max: 2 }, bots: { fillEmpty: true, difficulty: 'hard' } } }) })).json(); });
   await p.evaluate((r) => { localStorage.setItem('remi.room.' + r.code, JSON.stringify({ token: r.token, pid: r.pid })); sessionStorage.setItem('remi.autostart', r.code); }, r);
   await p.goto(`${BASE}/room/${r.code}`);
-  const st = () => p.evaluate(() => { const s = window.__remiStore.getState(); return { g: s.game, me: s.game?.me?.seat }; });
+  const st = () => p.evaluate(() => { const s = window.__remiStore.getState(); return { g: s.game, me: s.you?.seat }; });
   const until = async (fn, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await sleep(400); } return false; };
   await until(async () => !!(await st()).g, 10000);
   await p.locator('.btn-auto').click();
