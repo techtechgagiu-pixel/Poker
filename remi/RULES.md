@@ -61,8 +61,8 @@ Orice jucător activ poate cere „Solicită remiză”; toți oamenii activi co
 ## 7. PASS (implicit activ)
 - Disponibil **doar** când ai **ambii jokeri reali** în momentul aruncării (un joker fals nu contează). Butonul PASS apare numai atunci.
 - Pui unul dintre jokeri în zona PASS (blocat, nu mai poate fi folosit), tura se încheie, celălalt rămâne la tine.
-- Cât e activ: nimeni nu mai poate lua piese aruncate; toți trag doar din pachet; istoricul aruncărilor rămâne vizibil.
-- *(config)* durată: toată runda (implicit) / o rotație / N ture; afectează și activatorul (implicit da); activări pe rundă (implicit 1); punctaj la activare (implicit 0). Se resetează la fiecare rundă.
+- Cât e activ: ceilalți jucători nu mai pot lua piese aruncate (trag doar din pachet); **cel care a dat PASS are voie să ia din stânga**; istoricul aruncărilor rămâne vizibil.
+- *(config)* durată: toată runda (implicit) / o rotație / N ture; afectează și activatorul (implicit nu — activatorul poate lua din stânga); activări pe rundă (implicit 1); punctaj la activare (implicit 0). Se resetează la fiecare rundă.
 
 ## 8. Arătare atu (Indicator) — implicit activ, 1 punct
 Cine are a doua piesă identică cu Atu o poate arăta înainte să-și termine prima tură. Fiecare adversar activ pierde punctajul atu *(config)*; declarantul nu pierde; piesa rămâne pe suport; nu consumă tura; o declarație pe rundă *(config)*. Se aplică eliminarea. Boții declară automat. Dezactivarea nu afectează jokerul dinamic.

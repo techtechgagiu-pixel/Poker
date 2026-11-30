@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { defaultConfig } from '../src/engine/config';
-import { newMatch, startRound, draw, discard, activatePass, declareAtu, close, tileLocations, GameState, checkClose, canTakeDiscard, pause, resume, agreeDraw, cornerEligible } from '../src/engine/game';
+import { newMatch, startRound, draw, discard, activatePass, declareAtu, close, tileLocations, GameState, checkClose, canTakeDiscard, pause, resume, agreeDraw, cornerEligible, passBlocksSeat } from '../src/engine/game';
 import { seededRng, isRealJoker, tileFace } from '../src/engine/tiles';
 import { buildView } from '../src/engine/view';
 import { decideDraw, decideDiscard } from '../src/engine/bot';
@@ -514,5 +514,17 @@ describe('Adaugă fișe (rebuy)', () => {
     expect(g.phase).toBe('ROUND_RESULT'); expect(g.winner).toBeNull();
     cfg.rebuy.enabled = false;
     expect(() => addChips(g, cfg, 0, 0)).toThrow();
+  });
+});
+
+describe('PASS and the discard on the left', () => {
+  it('the activator may take from the left, the others may not', () => {
+    const cfg = defaultConfig(); expect(cfg.pass.affectsActivator).toBe(false);
+    const g = newMatch([{ name: 'A', isBot: false }, { name: 'B', isBot: false }, { name: 'C', isBot: false }], cfg, 0);
+    startRound(g, cfg, seededRng(7), 0);
+    g.pass.active = true; g.pass.by = 1;
+    expect(passBlocksSeat(g, cfg, 1)).toBe(false);
+    expect(passBlocksSeat(g, cfg, 0)).toBe(true);
+    expect(passBlocksSeat(g, cfg, 2)).toBe(true);
   });
 });

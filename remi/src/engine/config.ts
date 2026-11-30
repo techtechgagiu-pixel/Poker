@@ -87,7 +87,7 @@ export function defaultConfig(): RoomConfig {
     doubleJokerPair: true,
     triplesAllowFour: true,
     jokerMultiplier: { enabled: false, factorPerJoker: 2 },
-    pass: { enabled: true, duration: { kind: 'round' }, affectsActivator: true, maxPerRound: 1, activatorScoreDelta: 0, activatorMustCloseWithJoker: true },
+    pass: { enabled: true, duration: { kind: 'round' }, affectsActivator: false, maxPerRound: 1, activatorScoreDelta: 0, activatorMustCloseWithJoker: true },
     atu: { enabled: true, penalty: 1, oncePerRound: true },
     bots: { fillEmpty: true, difficulty: 'medium' },
     spectators: true,

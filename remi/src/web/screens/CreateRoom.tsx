@@ -9,7 +9,7 @@ import { SCENARIOS } from '../../engine/scenarios';
 export function CreateRoom({ mode }: { mode: 'human' | 'bots' | 'training' }) {
   const t = useT();
   const s = useStore((x) => x.settings); const navigate = useStore((x) => x.navigate); const toast = useStore((x) => x.toast); const profile = useStore((x) => x.profile);
-  const [cfg, setCfg] = useState<RoomConfig>(() => { try { const c = JSON.parse(localStorage.getItem('remi.lastConfig') ?? 'null'); return c ? { ...defaultConfig(), ...c } : defaultConfig(); } catch { return defaultConfig(); } });
+  const [cfg, setCfg] = useState<RoomConfig>(() => { try { const c = JSON.parse(localStorage.getItem('remi.lastConfig2') ?? 'null'); return c ? { ...defaultConfig(), ...c } : defaultConfig(); } catch { return defaultConfig(); } });
   const [scenario, setScenario] = useState<string>('');
   const [announce, setAnnounce] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,7 +20,7 @@ export function CreateRoom({ mode }: { mode: 'human' | 'bots' | 'training' }) {
     if (!anyCategoryEnabled(cfg)) { toast(t('need_category'), 'error'); return; }
     setBusy(true);
     try {
-      localStorage.setItem('remi.lastConfig', JSON.stringify(cfg));
+      localStorage.setItem('remi.lastConfig2', JSON.stringify(cfg));
       const r = await api('/api/rooms', { body: { name, config: cfg, mode, scenario: scenario || null, announce } });
       roomTokens.set(r.code, { token: r.token, pid: r.pid });
       if (quick || mode !== 'human') sessionStorage.setItem('remi.autostart', r.code);
