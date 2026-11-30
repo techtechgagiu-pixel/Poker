@@ -34,18 +34,22 @@ export function relativeSeats(v: GameView, perspective: number): Record<number, 
 
 /** Fit the fixed logical canvas into the viewport without distortion. */
 function useFit(ref: React.RefObject<HTMLDivElement>) {
-  const [dims, setDims] = useState({ s: 1, w: W, h: 900 });
+  const [dims, setDims] = useState({ s: 1, w: W, h: 900, ox: 0, oy: 0 });
   const s = useRef(1);
   useLayoutEffect(() => {
     const calc = () => {
       const vv = window.visualViewport;
-      const vw = vv?.width ?? window.innerWidth, vh = vv?.height ?? window.innerHeight;
+      // keep clear of the iPhone notch / Dynamic Island / home bar: the table root carries env(safe-area-inset-*) as padding
+      const cs = ref.current?.parentElement ? getComputedStyle(ref.current.parentElement) : null;
+      const pl = parseFloat(cs?.paddingLeft ?? '0') || 0, pr = parseFloat(cs?.paddingRight ?? '0') || 0, pt = parseFloat(cs?.paddingTop ?? '0') || 0, pb = parseFloat(cs?.paddingBottom ?? '0') || 0;
+      const vw = (vv?.width ?? window.innerWidth) - pl - pr, vh = (vv?.height ?? window.innerHeight) - pt - pb;
+      const ox = (pl - pr) / 2, oy = (pt - pb) / 2;
       const aspect = vw / vh;
       const h = aspect > 1.9 ? 820 : 900;
       const w = Math.max(W, Math.min(2000, Math.round(h * aspect)));
       const sc = Math.min(vw / w, vh / h);
       s.current = sc;
-      setDims((d) => (d.s === sc && d.w === w && d.h === h ? d : { s: sc, w, h }));
+      setDims((d) => (d.s === sc && d.w === w && d.h === h && d.ox === ox && d.oy === oy ? d : { s: sc, w, h, ox, oy }));
     };
     calc();
     const ro = new ResizeObserver(calc); if (ref.current?.parentElement) ro.observe(ref.current.parentElement);
@@ -329,7 +333,7 @@ export function GameTable() {
 
   return (
     <div style={{ ['--z' as any]: zf }} className={`table-root ${cfg.training ? 'joker-hints' : ''} zoom-${settings.tableZoom ?? 1} theme-${settings.theme} ${qualityClass} ${settings.highContrast ? 'hc' : ''} ${settings.reducedMotion || settings.skipAnim ? 'rm' : ''}`}>
-      <div className="table-canvas" ref={canvas} style={{ width: Wc, height: H, transform: `translate(-50%, -50%) scale(${fit.s})` }}>
+      <div className="table-canvas" ref={canvas} style={{ width: Wc, height: H, transform: `translate(calc(-50% + ${fit.ox}px), calc(-50% + ${fit.oy}px)) scale(${fit.s})` }}>
         <div className="wood-frame" />
         <div className="felt" style={{ top: feltTop, bottom: meH }}><div className="felt-logo">Gagiu's<br />WorkArt</div></div>
 
