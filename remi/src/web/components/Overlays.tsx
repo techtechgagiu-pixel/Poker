@@ -16,6 +16,19 @@ function Countdown({ at }: { at: number | null }) {
   return <b>{n}</b>;
 }
 
+/** "Adaugă fișe": buy new points after losing them (between rounds, or right after the match ended). */
+export function AddChips() {
+  const t = useT();
+  const v = useStore((s) => s.game); const room = useStore((s) => s.room); const you = useStore((s) => s.you);
+  const rb = room?.config.rebuy;
+  const me = v && you?.seat !== null && you?.seat !== undefined ? v.seats[you.seat] : null;
+  if (!rb?.enabled || !me || you?.role !== 'player') return null;
+  const left = rb.max - (me.chipsAdded ?? 0);
+  if (left <= 0) return null;
+  const out = me.status !== 'ACTIVE' || me.score <= 0;
+  return <button className={out ? 'btn-gold big' : 'btn-wood'} onClick={() => send({ t: 'addChips' })} data-nav="btn">🪙 {t('add_chips')} +{rb.amount} <small>({left} {t('chips_left')})</small></button>;
+}
+
 export function RoundResult() {
   const t = useT();
   const v = useStore((s) => s.game)!; const room = useStore((s) => s.room)!; const you = useStore((s) => s.you)!;
@@ -54,6 +67,7 @@ export function RoundResult() {
         </table>
         <div className="modal-actions">
           <span>{t('next_round_in')} <Countdown at={v.nextRoundAt} />s</span>
+          <AddChips />
           {you.role === 'player' && <button className="btn-green" disabled={ready} onClick={() => send({ t: 'nextReady' })}>{t('ready_next')}{ready ? ' ✓' : ''}</button>}
         </div>
       </div>
@@ -81,6 +95,7 @@ export function MatchResult() {
         </table>
         <p className="muted">{t('rounds')}: {v.round} · {t('duration')}: {mins} min</p>
         <div className="modal-actions">
+          <AddChips />
           {you.isHost && <button className="btn-gold big" onClick={() => send({ t: 'rematch' })}>{t('rematch')}</button>}
           {!you.isHost && <span className="muted">{t('waiting_host')}</span>}
           <button className="btn-wood" onClick={() => navigate('/')}>{t('leave')}</button>

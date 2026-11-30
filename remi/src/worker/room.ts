@@ -5,7 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { RoomConfig, anyCategoryEnabled, defaultConfig, sanitizeConfig } from '../engine/config';
 import {
-  GameError, GameState, activatePass, close, declareAtu, discard, draw, newMatch, pause, resume, startRound, activeSeats, canTakeDiscard, agreeDraw,
+  GameError, GameState, activatePass, close, declareAtu, discard, draw, newMatch, pause, resume, startRound, activeSeats, canTakeDiscard, agreeDraw, addChips,
 } from '../engine/game';
 import { buildView } from '../engine/view';
 import { SepticaState, SepticaOpts, defaultSepticaOpts, sanitizeSepticaOpts, newSeptica, playCard, passTurn, autoMove, septicaView, septicaBot, SepticaError } from '../engine/septica';
@@ -345,6 +345,16 @@ export class RemiRoom extends DurableObject<Env> {
         r.racks[m.pid] = msg.layout.map((x) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < 106 ? x : null));
         await this.ctx.storage.put('room', r); // private, not broadcast
         return false;
+      }
+      case 'addChips': {
+        if (!r.game || !r.matchConfig || r.kind === 'septica') throw new GameError('no_game');
+        const seat = r.gameSeatPids.indexOf(m.pid);
+        if (seat < 0) throw new GameError('not_player');
+        const was = r.game.phase;
+        addChips(r.game, r.matchConfig, seat, Date.now());
+        if (was === 'MATCH_FINISHED') r.status = 'PLAYING';
+        this.sys(`${m.name} a adăugat ${r.matchConfig.rebuy.amount} fișe.`);
+        return true;
       }
       case 'nextReady': {
         if (r.game?.phase !== 'ROUND_RESULT') return false;

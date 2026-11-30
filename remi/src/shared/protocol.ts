@@ -58,6 +58,7 @@ export type ClientMsg =
   | { t: 'react'; emoji: string }
   | { t: 'rack'; layout: (number | null)[] }
   | { t: 'nextReady' }
+  | { t: 'addChips' }
   | { t: 'vote'; kind: 'pause' | 'resume' | 'save' | 'draw' }
   | { t: 'voteAnswer'; yes: boolean }
   | { t: 'resumeSaved' }

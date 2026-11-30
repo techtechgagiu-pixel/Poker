@@ -68,6 +68,7 @@ export function RulesEditor({ cfg, onChange, readOnly }: { cfg: RoomConfig; onCh
       <div className="opts">
         {chk(cfg.winnerCollects !== false, (b) => up((x) => { x.winnerCollects = b; }), 'opt_collect')}
         {chk(cfg.drawVote !== false, (b) => up((x) => { x.drawVote = b; }), 'opt_drawVote')}
+        {chk(!!cfg.rebuy?.enabled, (b) => up((x) => { x.rebuy = { ...x.rebuy, enabled: b }; }), 'opt_rebuy', <span className="inline"> · {t('opt_rebuy_amount')} {num(cfg.rebuy?.amount ?? 50, (n) => up((x) => { x.rebuy = { ...x.rebuy, amount: n }; }), 1, 10000, !cfg.rebuy?.enabled)} · {t('opt_rebuy_max')} {num(cfg.rebuy?.max ?? 3, (n) => up((x) => { x.rebuy = { ...x.rebuy, max: n }; }), 1, 20, !cfg.rebuy?.enabled)}</span>)}
         {chk(cfg.listed !== false, (b) => up((x) => { x.listed = b; }), 'opt_listed')}
         {chk(!!cfg.corner?.enabled, (b) => up((x) => { x.corner = { ...x.corner, enabled: b }; }), 'opt_corner', <span className="inline"> · {t('opt_corner_amount')} {num(cfg.corner?.amount ?? 5, (n) => up((x) => { x.corner = { ...x.corner, amount: n }; }), 0, 1000, !cfg.corner?.enabled)}</span>)}
       </div>

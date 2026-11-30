@@ -60,6 +60,8 @@ export interface RoomConfig {
   corner: { enabled: boolean; amount: number; jokerClose: boolean; color: boolean; doubles: boolean; pass: boolean; grand: boolean };
   /** Players may end the current round as a draw by unanimous vote. */
   drawVote: boolean;
+  /** "Adaugă fișe": a player who lost points may buy new ones between rounds */
+  rebuy: { enabled: boolean; amount: number; max: number };
   /** Room appears in the public "live tables" list (spectating only; hands stay hidden). */
   listed: boolean;
 }
@@ -101,6 +103,7 @@ export function defaultConfig(): RoomConfig {
     winnerCollects: true,
     corner: { enabled: true, amount: 5, jokerClose: true, color: true, doubles: true, pass: true, grand: false },
     drawVote: true,
+    rebuy: { enabled: true, amount: 50, max: 3 },
     listed: true,
   };
 }
@@ -182,6 +185,7 @@ export function sanitizeConfig(input: unknown): RoomConfig {
     jokerClose: bool(co.jokerClose, d.corner.jokerClose), color: bool(co.color, d.corner.color), doubles: bool(co.doubles, d.corner.doubles),
     pass: bool(co.pass, d.corner.pass), grand: bool(co.grand, d.corner.grand) };
   out.drawVote = bool(i.drawVote, d.drawVote);
+  out.rebuy = { enabled: bool(i.rebuy?.enabled, d.rebuy.enabled), amount: clampInt(i.rebuy?.amount, 1, 10000, d.rebuy.amount), max: clampInt(i.rebuy?.max, 1, 20, d.rebuy.max) };
   out.listed = bool(i.listed, d.listed);
   return out;
 }

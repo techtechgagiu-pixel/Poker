@@ -16,6 +16,8 @@ export interface SeatState {
   score: number;
   status: PlayerStatus;
   /** per-match stats */
+  /** how many times this player added chips ("fișe") */
+  chipsAdded?: number;
   stats: { roundsWon: number; categories: Partial<Record<CategoryKey, number>>; jokerCloses: number; passActivations: number; atuDeclarations: number };
 }
 
@@ -44,7 +46,7 @@ export interface RoundResult {
 
 export interface PublicEvent {
   n: number; // sequence number
-  type: 'deal' | 'draw_pile' | 'draw_discard' | 'discard' | 'pass' | 'atu' | 'close' | 'draw_round' | 'eliminated' | 'timeout' | 'match_end';
+  type: 'deal' | 'draw_pile' | 'draw_discard' | 'discard' | 'pass' | 'atu' | 'close' | 'draw_round' | 'eliminated' | 'timeout' | 'match_end' | 'chips';
   seat: number | null;
   tile?: number; // only for public tiles
   data?: any;
@@ -427,6 +429,19 @@ export function tileLocations(g: GameState): Map<number, string> {
 }
 
 /** Freeze/unfreeze the authoritative timer. */
+/** "Adaugă fișe": between rounds (or right after the match ended) a player buys new points; an eliminated player is back in. */
+export function addChips(g: GameState, cfg: RoomConfig, seat: number, now: number) {
+  if (!cfg.rebuy?.enabled) throw new GameError('rebuy_disabled');
+  const s = g.seats[seat]; if (!s) throw new GameError('not_player');
+  if (g.phase !== 'ROUND_RESULT' && g.phase !== 'MATCH_FINISHED') throw new GameError('bad_state');
+  if ((s.chipsAdded ?? 0) >= cfg.rebuy.max) throw new GameError('rebuy_limit');
+  s.chipsAdded = (s.chipsAdded ?? 0) + 1;
+  s.score = Math.max(0, s.score) + cfg.rebuy.amount; s.status = 'ACTIVE';
+  ev(g, 'chips', seat, { data: { amount: cfg.rebuy.amount } });
+  if (g.phase === 'MATCH_FINISHED') { g.phase = 'ROUND_RESULT'; g.winner = null; g.finishedAt = null; g.nextRoundAt = now + cfg.nextRoundSeconds * 1000; }
+  g.version++;
+}
+
 export function pause(g: GameState, now: number) {
   if (g.pausedRemaining !== null) return;
   g.pausedRemaining = g.turnDeadline !== null ? Math.max(0, g.turnDeadline - now) : -1;

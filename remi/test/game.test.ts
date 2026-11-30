@@ -495,3 +495,24 @@ describe('cumul and colț (corner pot)', () => {
     expect(cornerEligible(defaultConfig(), 'grand', false, false)).toBe(false);
   });
 });
+
+describe('Adaugă fișe (rebuy)', () => {
+  it('revives an eliminated player between rounds, respects the limit, and reopens a finished match', async () => {
+    const { newMatch, addChips } = await import('../src/engine/game');
+    const { defaultConfig } = await import('../src/engine/config');
+    const cfg = defaultConfig(); cfg.rebuy = { enabled: true, amount: 40, max: 2 };
+    const g = newMatch([{ name: 'A', isBot: false }, { name: 'B', isBot: false }, { name: 'C', isBot: false }], cfg, 0);
+    g.seats[1].score = 0; g.seats[1].status = 'ELIMINATED';
+    expect(() => addChips(g, cfg, 1, 0)).toThrow(); // not between rounds
+    g.phase = 'ROUND_RESULT';
+    addChips(g, cfg, 1, 0);
+    expect(g.seats[1].score).toBe(40); expect(g.seats[1].status).toBe('ACTIVE');
+    addChips(g, cfg, 1, 0);
+    expect(() => addChips(g, cfg, 1, 0)).toThrow(); // limit 2
+    g.phase = 'MATCH_FINISHED'; g.winner = 0;
+    addChips(g, cfg, 2, 5);
+    expect(g.phase).toBe('ROUND_RESULT'); expect(g.winner).toBeNull();
+    cfg.rebuy.enabled = false;
+    expect(() => addChips(g, cfg, 0, 0)).toThrow();
+  });
+});

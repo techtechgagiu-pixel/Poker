@@ -6,7 +6,7 @@ import { RoomConfig } from './config';
 import { GameState, Phase, PublicEvent, RoundResult, canDeclareAtu, canPass, canTakeDiscard, prevActive, passBlocksSeat } from './game';
 import { JokerInfo } from './tiles';
 
-export interface PublicSeat { seat: number; name: string; isBot: boolean; score: number; status: string; tiles: number; discardCount: number; discardTop: number | null; stats: GameState['seats'][number]['stats'] }
+export interface PublicSeat { seat: number; name: string; isBot: boolean; score: number; status: string; tiles: number; discardCount: number; discardTop: number | null; chipsAdded: number; stats: GameState['seats'][number]['stats'] }
 
 export interface GameView {
   phase: Phase;
@@ -59,7 +59,7 @@ export function buildView(g: GameState, cfg: RoomConfig, seat: number | null): G
     phase: g.phase, version: g.version, round: g.round, current: g.current, starter: g.starter,
     indicator: g.indicator, joker: g.joker, pile: g.drawPile.length, pot: g.pot ?? 0,
     seats: g.seats.map((s) => ({ seat: s.seat, name: s.name, isBot: s.isBot, score: Math.max(0, s.score), status: s.status,
-      tiles: g.hands[s.seat].length, discardCount: g.discards[s.seat].length, discardTop: g.discards[s.seat].at(-1) ?? null, stats: s.stats })),
+      tiles: g.hands[s.seat].length, discardCount: g.discards[s.seat].length, discardTop: g.discards[s.seat].at(-1) ?? null, chipsAdded: s.chipsAdded ?? 0, stats: s.stats })),
     discards: g.discards.map((d) => d.slice()),
     lastDiscardSeat: g.lastDiscardSeat,
     pass: { active: g.pass.active, by: g.pass.by, turnsLeft: g.pass.turnsLeft, activations: g.pass.activations, tiles: g.passArea.slice() },
