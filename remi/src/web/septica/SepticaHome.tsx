@@ -23,7 +23,7 @@ export function SepticaHome() {
     try {
       const config = { ...defaultConfig(), turnSeconds: secs };
       config.bots = { fillEmpty: true, difficulty: level };
-      const r = await api('/api/rooms', { body: { name, config, mode, kind: 'septica', septica: { players, teams: players === 4 && teams, voluntaryPass: true, freePlay: true } } });
+      const r = await api('/api/rooms', { body: { name, config, mode, kind: 'septica', septica: { players, teams: players === 4 && teams } } });
       roomTokens.set(r.code, { token: r.token, pid: r.pid });
       if (mode === 'bots') sessionStorage.setItem('remi.autostart', r.code);
       navigate('/room/' + r.code);
@@ -79,18 +79,18 @@ export function SepticaRules() {
       <header className="page-head"><button className="btn-wood" onClick={() => navigate('/septica')}>← {L('Înapoi', 'Back')}</button><h1>{L('Regulile Septicii', 'Septică rules')}</h1></header>
       <div className="card rules-text">
         <h3>{L('Pachetul', 'The deck')}</h3>
-        <p>{L('32 de cărți: 7, 8, 9, 10, J, Q, K, A în patru culori. Fiecare jucător primește 4 cărți; restul rămâne în talon.', '32 cards: 7, 8, 9, 10, J, Q, K, A in four suits. Everyone gets 4 cards; the rest is the stock.')}</p>
-        <h3>{L('Cum se joacă o mână', 'How a trick works')}</h3>
+        <p>{L('32 de cărți: 7, 8, 9, 10, J, Q, K, A în patru culori. Fiecare jucător primește 4 cărți; restul rămâne în talon. Se joacă în 2, 3 sau 4.', '32 cards: 7, 8, 9, 10, J, Q, K, A in four suits. Everyone gets 4 cards; the rest is the stock. 2, 3 or 4 players.')}</p>
+        <h3>{L('Cum se joacă', 'How it works')}</h3>
         <ul>
-          <li>{L('Primul jucător aruncă orice carte. Valoarea ei este valoarea pe care trebuie s-o „taie” ceilalți.', 'The leader plays any card. Its rank is the rank the others must beat.')}</li>
-          <li>{L('Următorul jucător poate răspunde cu o carte de aceeași valoare sau cu orice 7 (șeptarul taie orice). Dacă nu vrea sau nu poate, spune „Trec”.', 'The next player may answer with a card of the same rank or with any 7 (a 7 beats anything). If they cannot or do not want to, they pass.')}</li>
-          <li>{L('Dacă ai carte de tăiat dar nu vrei să o dai, poți juca orice altă carte: aceea devine noua carte de tăiat, iar tu ești ultimul care a pus carte (iei pachetul dacă ceilalți trec).', 'If you hold a cutting card but do not want to use it, you may play any other card: it becomes the new card to answer and you are the last one who played (you take the pile if the others pass).')}</li>
-          <li>{L('Cine răspunde dă rândul mai departe, iar următorul poate răspunde la rândul lui cu aceeași valoare sau cu un 7.', 'Whoever answers passes the turn on; the next player may again answer with the same rank or a 7.')}</li>
-          <li>{L('Prima dată când cineva trece, mâna se termină: ultimul jucător care a pus o carte ia toate cărțile de pe masă și deschide mâna următoare.', 'The first time somebody passes, the trick ends: the last player who put a card down takes all cards on the table and leads next.')}</li>
-          <li>{L('După fiecare mână toți trag din talon până la 4 cărți (începe cel care a luat). Când talonul s-a golit, se joacă cu cărțile rămase.', 'After each trick everyone draws back up to 4 cards (the taker first). When the stock is empty, play on with what is left.')}</li>
+          <li>{L('Primul jucător aruncă o carte. Valoarea ei este valoarea de „tăiat”.', 'The first player plays a card. Its rank is the rank to cut.')}</li>
+          <li>{L('Pe rând, fiecare jucător pune câte o carte — oricare. Nu ești obligat să tai, chiar dacă ai cu ce.', 'In turn each player puts down one card — any card. You are never obliged to cut, even if you can.')}</li>
+          <li>{L('O carte „taie” dacă are aceeași valoare cu prima carte sau dacă e un 7 (la 3 jucători taie și 8-ul).', 'A card “cuts” if it has the same rank as the first card or is a 7 (with 3 players an 8 cuts too).')}</li>
+          <li>{L('Când rândul ajunge din nou la cel care a deschis, el poate tăia el (aceeași valoare sau 7) ca să continue încă o tură, sau poate lua pachetul. Dacă nu are cu ce tăia, ia pachetul.', 'When the turn is back at the player who opened, he may cut (same rank or a 7) to go on for another round, or take the pile. With nothing to cut with he takes it.')}</li>
+          <li>{L('Pachetul îl primește cel care a pus ultima carte de tăiere (prima carte a deschizătorului contează). El deschide și mâna următoare. Dacă nimeni nu a tăiat, îl ia deschizătorul.', 'The pile goes to whoever put down the last cutting card (the opener’s first card counts). He opens the next trick. If nobody cut, the opener takes it.')}</li>
+          <li>{L('După fiecare mână toți trag din talon, în mod egal, până la 4 cărți. Când talonul s-a golit, se joacă cu cărțile rămase.', 'After each trick everyone draws, equally, back up to 4 cards. When the stock is empty, play on with what is left.')}</li>
         </ul>
         <h3>{L('Punctaj', 'Scoring')}</h3>
-        <p>{L('Zecile (10) și așii (A) valorează câte 1 punct — 8 puncte în total. La final câștigă cine are cele mai multe puncte; la egalitate decide numărul de cărți luate. La 4 jucători se poate juca pe echipe (locurile 1+3 contra 2+4), punctele partenerilor se adună.', 'Tens and aces are worth 1 point each — 8 points in total. At the end the highest score wins; ties are broken by cards taken. With 4 players you may play in teams (seats 1+3 vs 2+4); partners’ points add up.')}</p>
+        <p>{L('Zecile (10) și așii (A) valorează câte 1 punct — 8 puncte în total. La final câștigă cine are cele mai multe puncte; la egalitate, remiză. La 4 jucători se poate juca pe echipe (locurile 1+3 contra 2+4), punctele partenerilor se adună.', 'Tens and aces are worth 1 point each — 8 in total. At the end the highest score wins; equal scores are a draw. With 4 players you may play in teams (seats 1+3 vs 2+4); partners’ points add up.')}</p>
         <h3>{L('Cameră și voce', 'Camera and voice')}</h3>
         <p>{L('La fel ca la Remi: microfon și cameră pentru toți jucătorii de la masă; spectatorii pot privi și intră la rând pentru un loc.', 'Same as Remi: microphone and camera for every player at the table; spectators can watch and queue for a seat.')}</p>
       </div>

@@ -2,15 +2,17 @@
  * Septică — Romanian card game for 2–4 players (32-card deck: 7 8 9 10 J Q K A in four suits).
  * Pure, deterministic state machine (like the Remi engine). The room server is the only writer.
  *
- * Rules implemented (documented in RULES_SEPTICA.md):
- *  - Each player is dealt 4 cards; the rest is the stock. A random player leads.
- *  - Trick: the leader plays any card; its rank R is the rank to answer. The next player may answer ("taie") with a card of
- *    rank R or with ANY 7, or pass. Answering passes the turn on to the next player around the table, who may again answer
- *    (R or 7) or pass. The first player who passes ends the trick: the LAST player who played a card takes the whole pile and
- *    leads next. A player without a legal card passes automatically.
- *  - After each trick everybody draws back up to 4 cards (starting with the player who took the pile) while the stock lasts.
- *  - Aces and tens are worth 1 point each (8 points in total). When all cards are played the highest total wins; ties are
- *    broken by the number of cards taken; still tied = draw. With 4 players the table can play as two teams (seats 0+2 vs 1+3).
+ * Rules (as in the traditional game / reference implementations):
+ *  - Everybody gets 4 cards, the rest is the stock. One player leads (the "starter" of the trick) and plays any card;
+ *    its rank is the rank to cut.
+ *  - Going round the table every other player plays ANY card — nobody is obliged to cut. A card CUTS if it has the same rank
+ *    as the starter's first card or is a 7 (with 3 players an 8 cuts too).
+ *  - When the turn comes back to the starter (everybody has played once) he either CUTS again (a cutting card from his hand;
+ *    the trick goes on for another round) or TAKES the pile. With no cutting card he must take.
+ *  - The pile is taken by the player who played the LAST cutting card (the starter's own first card counts), and that player
+ *    leads the next trick. Then everybody draws back up to 4 (equally) while the stock lasts.
+ *  - Aces and tens are worth 1 point each (8 in total). When all cards are played the highest total wins; equal = draw.
+ *    With 4 players the table may be played as two teams (seats 1+3 vs 2+4): partners' points add up.
  */
 import { Rng, shuffle } from './tiles';
 
@@ -23,13 +25,13 @@ export const isPointCard = (id: number) => cardRank(id) === 10 || cardRank(id) =
 
 export class SepticaError extends Error { constructor(public code: string) { super(code); } }
 
-export interface SepticaOpts { players: 2 | 3 | 4; teams: boolean; voluntaryPass: boolean; /** any card may be played instead of cutting: a non-cutting card becomes the new rank to answer */ freePlay: boolean }
-export const defaultSepticaOpts = (): SepticaOpts => ({ players: 4, teams: false, voluntaryPass: true, freePlay: true });
+export interface SepticaOpts { players: 2 | 3 | 4; teams: boolean }
+export const defaultSepticaOpts = (): SepticaOpts => ({ players: 4, teams: false });
 
 export function sanitizeSepticaOpts(i: unknown): SepticaOpts {
   const o = (i && typeof i === 'object' ? i : {}) as any; const d = defaultSepticaOpts();
   const players = [2, 3, 4].includes(o.players) ? o.players : d.players;
-  return { players, teams: players === 4 && o.teams === true, voluntaryPass: typeof o.voluntaryPass === 'boolean' ? o.voluntaryPass : d.voluntaryPass, freePlay: typeof o.freePlay === 'boolean' ? o.freePlay : d.freePlay };
+  return { players, teams: players === 4 && o.teams === true };
 }
 
 export interface SepticaSeat { seat: number; name: string; isBot: boolean; score: number; status: 'ACTIVE'; stats: { tricks: number; cards: number } }
@@ -81,20 +83,21 @@ export function newSeptica(players: { name: string; isBot: boolean }[], opts: Se
 
 const next = (g: SepticaState, seat: number) => (seat + 1) % g.seats.length;
 
-/** Cards that cut the pile: same rank as the card to answer, or any 7. */
-export function cutCards(g: SepticaState, seat: number): number[] {
-  const h = g.hands[seat] ?? [];
-  if (g.table.length === 0) return h.slice();
-  return h.filter((c) => cardRank(c) === g.rank || cardRank(c) === 7);
+/** A card cuts if it has the starter's rank or is a 7 (an 8 as well with 3 players). */
+export function isCut(g: SepticaState, card: number): boolean {
+  const r = cardRank(card);
+  return r === 7 || (g.seats.length === 3 && r === 8) || (g.rank !== null && r === g.rank);
 }
-/** Cards that may be played now: with freePlay any card (a non-cutting card becomes the new rank to answer). */
+/** The turn is back at the starter (everybody played once): cut again or take. */
+export function atBoundary(g: SepticaState): boolean { return g.table.length > 0 && g.table.length % g.seats.length === 0 && g.current === g.leader; }
+export function cutCards(g: SepticaState, seat: number): number[] { return (g.hands[seat] ?? []).filter((c) => isCut(g, c)); }
+/** Cards that may be played now. */
 export function legalCards(g: SepticaState, seat: number): number[] {
-  return g.table.length === 0 || g.opts.freePlay ? (g.hands[seat] ?? []).slice() : cutCards(g, seat);
+  const h = (g.hands[seat] ?? []).slice();
+  return atBoundary(g) ? h.filter((c) => isCut(g, c)) : h;
 }
-export function canPassNow(g: SepticaState, seat: number): boolean {
-  if (g.table.length === 0) return false; // the leader must play
-  return g.opts.voluntaryPass || cutCards(g, seat).length === 0;
-}
+/** Only the starter, at the boundary, may take the pile. */
+export function canTakeNow(g: SepticaState, seat: number): boolean { return atBoundary(g) && g.current === seat; }
 
 function setDeadline(g: SepticaState, now: number) { g.turnDeadline = g.turnSeconds > 0 ? now + g.turnSeconds * 1000 : null; }
 
@@ -107,45 +110,39 @@ function assertTurn(g: SepticaState, seat: number) {
 export function playCard(g: SepticaState, seat: number, card: number, now: number) {
   assertTurn(g, seat);
   if (!g.hands[seat].includes(card)) throw new SepticaError('not_owner');
-  if (!legalCards(g, seat).includes(card)) throw new SepticaError('illegal_card');
+  if (!legalCards(g, seat).includes(card)) throw new SepticaError('must_cut_or_take');
   g.hands[seat].splice(g.hands[seat].indexOf(card), 1);
-  if (g.table.length === 0 || !(cardRank(card) === g.rank || cardRank(card) === 7)) g.rank = cardRank(card);
+  if (g.table.length === 0) g.rank = cardRank(card);
   g.table.push({ card, by: seat });
-  g.last = seat;
   ev(g, 'play', seat, { card });
   g.current = next(g, seat);
   settle(g, now);
   g.version++;
 }
 
-export function passTurn(g: SepticaState, seat: number, now: number) {
+/** The starter takes the pile (the player of the last cutting card receives it). */
+export function takePile(g: SepticaState, seat: number, now: number) {
   assertTurn(g, seat);
-  if (!canPassNow(g, seat)) throw new SepticaError('must_play');
-  endTrick(g, now, seat);
+  if (!canTakeNow(g, seat)) throw new SepticaError('cannot_take');
+  endTrick(g, now);
   settle(g, now);
   g.version++;
 }
+export const passTurn = takePile; // wire action name kept: { type: 'pass' }
 
-/** The player who passed ends the trick; the last player who played takes the pile. */
-function endTrick(g: SepticaState, now: number, passer: number | null) {
-  const taker = g.last!;
+function endTrick(g: SepticaState, now: number) {
+  let taker = g.leader;
+  for (let i = g.table.length - 1; i >= 0; i--) if (isCut(g, g.table[i].card)) { taker = g.table[i].by; break; }
   const cards = g.table.map((t) => t.card);
   const points = cards.filter(isPointCard).length;
   g.taken[taker].push(...cards);
-  g.seats[taker].stats.tricks++; g.seats[taker].stats.cards = g.taken[taker].length;
+  g.seats[taker].stats.tricks++;
   g.lastTrick = { taker, cards, points, seq: (g.lastTrick?.seq ?? 0) + 1 };
-  if (passer !== null) ev(g, 'pass', passer);
   ev(g, 'trick', taker, { data: { cards, points } });
   g.table = []; g.rank = null; g.last = null;
-  // everybody draws back up to 4, starting with the taker
-  let progress = true;
-  while (progress && g.stock.length) {
-    progress = false;
-    for (let k = 0; k < g.seats.length && g.stock.length; k++) {
-      const s = (taker + k) % g.seats.length;
-      if (g.hands[s].length < HAND_SIZE) { g.hands[s].push(g.stock.pop()!); progress = true; }
-    }
-  }
+  // everybody draws the same number of cards (up to 4) while the stock lasts, starting with the taker
+  const n = g.seats.length; const k = Math.min(HAND_SIZE - g.hands[taker].length, Math.floor(g.stock.length / n));
+  for (let r = 0; r < k; r++) for (let j = 0; j < n; j++) g.hands[(taker + j) % n].push(g.stock.pop()!);
   g.leader = taker; g.current = taker;
   refreshScores(g);
   void now;
@@ -155,37 +152,30 @@ function refreshScores(g: SepticaState) {
   g.seats.forEach((s, i) => { s.score = g.taken[i].filter(isPointCard).length; s.stats.cards = g.taken[i].length; });
 }
 
-/** Advance until a human/bot decision is really needed: forced passes, empty hands, end of the game. */
+/** Advance until a decision is really needed: a starter with nothing to cut with takes automatically; end of the game. */
 function settle(g: SepticaState, now: number) {
-  for (let guard = 0; guard < 64; guard++) {
+  for (let guard = 0; guard < 16; guard++) {
     if (g.phase === 'MATCH_FINISHED') return;
-    const allEmpty = g.hands.every((h) => h.length === 0);
-    if (g.table.length === 0 && allEmpty && g.stock.length === 0) return finish(g, now);
-    const s = g.current;
-    if (g.table.length > 0) {
-      if (legalCards(g, s).length === 0) { endTrick(g, now, s); continue; } // cannot answer: forced pass
-      setDeadline(g, now); return;
-    }
-    // leading
-    if (g.hands[s].length === 0) { g.current = next(g, s); if (g.current === g.leader && g.hands.every((h) => h.length === 0)) return finish(g, now); continue; }
-    g.leader = s; setDeadline(g, now); return;
+    if (g.table.length === 0 && g.hands.every((h) => h.length === 0)) return finish(g, now);
+    if (atBoundary(g) && cutCards(g, g.current).length === 0) { endTrick(g, now); continue; } // forced take
+    if (g.table.length > 0 && g.hands[g.current].length === 0) { endTrick(g, now); continue; } // safety: nobody is stuck
+    setDeadline(g, now); return;
   }
 }
 
 function finish(g: SepticaState, now: number) {
+  // with 3 players a few stock cards may never be dealt: they go to whoever took the last pile
+  if (g.stock.length && g.lastTrick) { g.taken[g.lastTrick.taker].push(...g.stock); g.stock = []; }
   refreshScores(g);
   const n = g.seats.length;
   const points = g.seats.map((s) => s.score), cards = g.taken.map((t) => t.length);
   let teamPoints: number[] | null = null; let winners: number[] = [];
   if (g.opts.teams && n === 4) {
     teamPoints = [points[0] + points[2], points[1] + points[3]];
-    const tc = [cards[0] + cards[2], cards[1] + cards[3]];
-    const best = teamPoints[0] !== teamPoints[1] ? (teamPoints[0] > teamPoints[1] ? 0 : 1) : tc[0] !== tc[1] ? (tc[0] > tc[1] ? 0 : 1) : -1;
-    winners = best < 0 ? [] : [best, best + 2];
+    winners = teamPoints[0] === teamPoints[1] ? [] : teamPoints[0] > teamPoints[1] ? [0, 2] : [1, 3];
   } else {
-    const key = (i: number) => points[i] * 100 + cards[i];
-    const top = Math.max(...g.seats.map((_, i) => key(i)));
-    winners = g.seats.map((_, i) => i).filter((i) => key(i) === top);
+    const top = Math.max(...points);
+    winners = points.map((p, i) => (p === top ? i : -1)).filter((i) => i >= 0);
     if (winners.length === n) winners = [];
   }
   g.draw = winners.length === 0;
@@ -197,13 +187,10 @@ function finish(g: SepticaState, now: number) {
 
 /** Automatic move when the turn timer expires (always legal, never blocks the table). */
 export function autoMove(g: SepticaState, seat: number, now: number) {
-  if (g.table.length === 0) {
-    const h = g.hands[seat].slice().sort((a, b) => Number(isPointCard(a)) - Number(isPointCard(b)) || cardRank(a) - cardRank(b));
-    return playCard(g, seat, h[0], now);
-  }
-  if (canPassNow(g, seat)) return passTurn(g, seat, now);
-  const l = cutCards(g, seat).sort((a, b) => Number(cardRank(a) === 7) - Number(cardRank(b) === 7));
-  return playCard(g, seat, l[0], now);
+  const legal = legalCards(g, seat);
+  if (atBoundary(g)) return takePile(g, seat, now);
+  const cheap = legal.slice().sort((a, b) => Number(isPointCard(a)) - Number(isPointCard(b)) || Number(isCut(g, a)) - Number(isCut(g, b)) || cardRank(a) - cardRank(b));
+  return playCard(g, seat, cheap[0], now);
 }
 
 // ------------------------------------------------------------------------------------------------ views & bots
@@ -211,24 +198,32 @@ export interface SepticaView {
   kind: 'septica'; phase: SepticaState['phase']; version: number; round: number; opts: SepticaOpts;
   current: number; leader: number; rank: number | null; stock: number;
   table: { card: number; by: number }[];
+  /** player who would take the pile now (last cutting card), null while nothing is on the table */
+  lastCutter: number | null; boundary: boolean;
   seats: { seat: number; name: string; isBot: boolean; score: number; status: 'ACTIVE'; tiles: number; taken: number; tricks: number }[];
   turnDeadline: number | null; paused: boolean; pausedRemaining: number | null;
   lastTrick: SepticaState['lastTrick']; winner: number | null; draw: boolean; result: SepticaResult | null;
   events: SepticaEvent[]; startedAt: number; finishedAt: number | null;
   /** only the viewer's own cards; opponents' hands and the stock order are never sent */
-  me: null | { seat: number; hand: number[]; legal: number[]; /** cards that cut the pile */ cuts: number[]; canPass: boolean; myTurn: boolean };
+  me: null | { seat: number; hand: number[]; legal: number[]; /** my cards that cut the pile */ cuts: number[]; canTake: boolean; myTurn: boolean };
+}
+
+function lastCutterOf(g: SepticaState): number | null {
+  for (let i = g.table.length - 1; i >= 0; i--) if (isCut(g, g.table[i].card)) return g.table[i].by;
+  return g.table.length ? g.leader : null;
 }
 
 export function septicaView(g: SepticaState, seat: number | null): SepticaView {
   const mine = seat !== null && g.seats[seat] ? seat : null;
+  const myTurn = mine !== null && g.current === mine && g.phase === 'WAITING_FOR_DISCARD';
   return {
     kind: 'septica', phase: g.phase, version: g.version, round: g.round, opts: g.opts, current: g.current, leader: g.leader, rank: g.rank, stock: g.stock.length,
-    table: g.table.slice(),
+    table: g.table.slice(), lastCutter: lastCutterOf(g), boundary: atBoundary(g),
     seats: g.seats.map((s, i) => ({ seat: s.seat, name: s.name, isBot: s.isBot, score: s.score, status: 'ACTIVE', tiles: g.hands[i].length, taken: g.taken[i].length, tricks: s.stats.tricks })),
     turnDeadline: g.turnDeadline, paused: g.pausedRemaining !== null, pausedRemaining: g.pausedRemaining,
     lastTrick: g.lastTrick, winner: g.winner, draw: g.draw, result: g.result, events: g.events.slice(-10), startedAt: g.startedAt, finishedAt: g.finishedAt,
-    me: mine === null ? null : { seat: mine, hand: g.hands[mine].slice().sort((a, b) => cardSuit(a) - cardSuit(b) || cardRank(a) - cardRank(b)), legal: g.current === mine ? legalCards(g, mine) : [], cuts: g.current === mine && g.table.length ? cutCards(g, mine) : [],
-      canPass: g.current === mine && canPassNow(g, mine), myTurn: g.current === mine && g.phase === 'WAITING_FOR_DISCARD' },
+    me: mine === null ? null : { seat: mine, hand: g.hands[mine].slice().sort((a, b) => cardSuit(a) - cardSuit(b) || cardRank(a) - cardRank(b)),
+      legal: myTurn ? legalCards(g, mine) : [], cuts: g.table.length ? cutCards(g, mine) : [], canTake: myTurn && canTakeNow(g, mine), myTurn },
   };
 }
 
@@ -237,25 +232,28 @@ export type SLevel = 'easy' | 'medium' | 'hard';
 
 /** Bots see exactly what a human sees (own hand + public information). */
 export function septicaBot(v: SepticaView, level: SLevel, rng: Rng): SepticaMove {
-  const me = v.me!; const hand = me.hand;
-  const rankOf = cardRank;
+  const me = v.me!; const hand = me.hand; const rankOf = cardRank;
+  const pile = v.table.map((t) => t.card); const pts = pile.filter(isPointCard).length;
+  const cheapest = (cs: number[]) => cs.slice().sort((a, b) => Number(isPointCard(a)) - Number(isPointCard(b)) || rankOf(a) - rankOf(b))[0];
   if (v.table.length === 0) {
-    // leading: easy = random; otherwise lead a cheap card, preferably of a rank I hold twice (so I can answer an answer)
+    // leading: easy = random; otherwise a cheap card that is not a 7 or a point card
     if (level === 'easy') return { type: 'play', card: hand[rng(hand.length)] };
-    const count = (r: number) => hand.filter((c) => rankOf(c) === r).length;
-    const cheap = hand.filter((c) => !isPointCard(c) && rankOf(c) !== 7);
-    const pool = cheap.length ? cheap : hand.filter((c) => rankOf(c) !== 7).length ? hand.filter((c) => rankOf(c) !== 7) : hand;
-    pool.sort((a, b) => count(rankOf(b)) - count(rankOf(a)) || rankOf(a) - rankOf(b));
-    return { type: 'play', card: pool[0] };
+    const pool = hand.filter((c) => !isPointCard(c) && rankOf(c) !== 7);
+    return { type: 'play', card: cheapest(pool.length ? pool : hand) };
   }
-  const legal = me.cuts; const pile = v.table.map((t) => t.card);
-  const pts = pile.filter(isPointCard).length;
-  if (!legal.length) return { type: 'pass' };
-  const same = legal.filter((c) => rankOf(c) !== 7); const sevens = legal.filter((c) => rankOf(c) === 7);
-  if (level === 'easy') return rng(100) < 80 ? { type: 'play', card: legal[rng(legal.length)] } : (me.canPass ? { type: 'pass' } : { type: 'play', card: legal[0] });
-  if (same.length) return { type: 'play', card: same[0] }; // a same-rank answer is free: keep the 7s
-  // only 7s can answer: spend one when the pile is worth it
-  const worth = level === 'hard' ? pts >= 1 || pile.length >= 4 : pts >= 1 || pile.length >= 3;
-  if (worth || !me.canPass) return { type: 'play', card: sevens[0] };
-  return { type: 'pass' };
+  if (v.boundary) {
+    // I am the starter: cut again, or take the pile
+    if (!me.cuts.length) return { type: 'pass' };
+    if (level === 'easy') return rng(100) < 50 ? { type: 'play', card: me.cuts[rng(me.cuts.length)] } : { type: 'pass' };
+    if (v.lastCutter === me.seat) return { type: 'pass' }; // the pile is mine already
+    const worth = pts >= 1 || (level === 'hard' && pile.length >= 2 * v.seats.length);
+    if (!worth) return { type: 'pass' };
+    return { type: 'play', card: me.cuts.find((c) => rankOf(c) !== 7) ?? me.cuts[0] }; // keep 7s when a same-rank card will do
+  }
+  // mid-round: any card is allowed; cut when the pile is worth it, otherwise throw something cheap
+  if (level === 'easy') return { type: 'play', card: hand[rng(hand.length)] };
+  const noCut = hand.filter((c) => !me.cuts.includes(c));
+  if (me.cuts.length && (pts >= 1 || level === 'hard' && pile.length >= v.seats.length)) return { type: 'play', card: me.cuts.find((c) => rankOf(c) !== 7) ?? me.cuts[0] };
+  const spare = noCut.filter((c) => !isPointCard(c));
+  return { type: 'play', card: cheapest(spare.length ? spare : noCut.length ? noCut : hand) };
 }

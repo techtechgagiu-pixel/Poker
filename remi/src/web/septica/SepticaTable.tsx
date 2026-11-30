@@ -10,10 +10,10 @@ import { cardRank, cardSuit, isPointCard, type SepticaView } from '../../engine/
 
 const SUITS = ['♥', '♦', '♣', '♠']; const RANKS: Record<number, string> = { 7: '7', 8: '8', 9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
 
-export const SCard = memo(function SCard({ id, legal, dim, onClick, small, fresh }: { id: number; legal?: boolean; dim?: boolean; onClick?: () => void; small?: boolean; fresh?: boolean }) {
+export const SCard = memo(function SCard({ id, legal, cut, dim, onClick, small, fresh }: { id: number; legal?: boolean; cut?: boolean; dim?: boolean; onClick?: () => void; small?: boolean; fresh?: boolean }) {
   const suit = cardSuit(id); const r = RANKS[cardRank(id)];
   return (
-    <button type="button" className={`scard s${suit} ${legal ? 'legal' : ''} ${dim ? 'dim' : ''} ${small ? 'small' : ''} ${fresh ? 'fresh' : ''} ${isPointCard(id) ? 'pt' : ''}`} onClick={onClick} disabled={!onClick} aria-label={`${r}${SUITS[suit]}`} data-card={id}>
+    <button type="button" className={`scard s${suit} ${legal ? 'legal' : ''} ${cut ? 'cut' : ''} ${dim ? 'dim' : ''} ${small ? 'small' : ''} ${fresh ? 'fresh' : ''} ${isPointCard(id) ? 'pt' : ''}`} onClick={onClick} disabled={!onClick} aria-label={`${r}${SUITS[suit]}`} data-card={id}>
       <span className="c-tl">{r}<i>{SUITS[suit]}</i></span><span className="c-mid">{SUITS[suit]}</span><span className="c-br">{r}<i>{SUITS[suit]}</i></span>
     </button>
   );
@@ -43,12 +43,11 @@ export function SepticaTable() {
   const team = (seat: number) => (v.opts.teams ? (seat % 2 === 0 ? 'A' : 'B') : '');
   const member = (seat: number) => room.members.find((m) => m.pid === room.gameSeatPids[seat]);
   const play = (id: number) => { if (me?.myTurn && me.legal.includes(id)) sact({ type: 'play', card: id }); };
-  const pass = () => { if (me?.canPass) sact({ type: 'pass', tile: 0 }); };
+  const take = () => { if (me?.canTake) sact({ type: 'pass', tile: 0 }); };
   const finished = v.phase === 'MATCH_FINISHED';
   const takerName = v.lastTrick ? v.seats[v.lastTrick.taker]?.name : null;
   const toggleFs = () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => null); };
   const leave = () => { if (confirm(L('Părăsești masa? Un robot îți ia locul.', 'Leave the table? A bot takes your seat.'))) { send({ t: 'leaveSeat' }); navigate('/septica'); } };
-  const hintCanPass = me?.myTurn && v.table.length > 0;
   return (
     <div className="sept-table">
       <header className="sept-top">
@@ -63,7 +62,7 @@ export function SepticaTable() {
             </div>
           )}
         </div>
-        <span className="sept-info">{L('Talon', 'Stock')}: <b>{v.stock}</b>{v.rank !== null && <> · {L('Se taie cu', 'Beat with')}: <b>{RANKS[v.rank]}</b> / 7</>}</span>
+        <span className="sept-info">{L('Talon', 'Stock')}: <b>{v.stock}</b>{v.rank !== null && <> · {L('Taie', 'Cuts')}: <b>{RANKS[v.rank]}</b> / 7{v.seats.length === 3 ? ' / 8' : ''}{v.lastCutter !== null && <> · {L('Ia pachetul', 'Takes the pile')}: <b>{v.seats[v.lastCutter]?.name}</b></>}</>}</span>
         <div className="sept-tools">
           {you.role === 'player' && <AutoButton />}
           <MediaButtons />
@@ -107,11 +106,11 @@ export function SepticaTable() {
               {me.myTurn && <Countdown v={v} serverOffset={off} />}
             </div>
             <div className="sept-hand">
-              {me.hand.map((c) => <SCard key={c} id={c} legal={me.myTurn && (v.table.length === 0 ? me.legal.includes(c) : me.cuts.includes(c))} dim={me.myTurn && v.table.length > 0 && !me.cuts.includes(c) && !me.legal.includes(c)} onClick={me.myTurn ? () => play(c) : undefined} />)}
+              {me.hand.map((c) => <SCard key={c} id={c} legal={me.legal.includes(c)} cut={me.myTurn && v.table.length > 0 && me.cuts.includes(c)} dim={me.myTurn && !me.legal.includes(c)} onClick={me.myTurn ? () => play(c) : undefined} />)}
             </div>
             <div className="sept-actions">
-              {me.myTurn && <span className="sept-hint">{v.table.length === 0 ? L('Aruncă o carte', 'Play a card') : me.cuts.length ? L('Taie, joacă altă carte sau trece', 'Cut, play another card or pass') : me.legal.length ? L('Nu ai ce tăia — joacă altă carte sau trece', 'Nothing to cut with — play another card or pass') : L('Trece', 'Pass')}</span>}
-              {hintCanPass && <button className="btn-wood big" disabled={!me.canPass} onClick={pass}>{L('Trec (iau pachetul celuilalt)', 'Pass')}</button>}
+              {me.myTurn && <span className="sept-hint">{v.table.length === 0 ? L('Deschizi: aruncă o carte', 'You lead: play a card') : v.boundary ? (me.cuts.length ? L('Taie ca să continui sau ia pachetul', 'Cut to go on, or take the pile') : L('Nu ai cu ce tăia — iei pachetul', 'Nothing to cut with — you take the pile')) : L('Pune orice carte (aceeași valoare sau 7 taie)', 'Play any card (same rank or a 7 cuts)')}</span>}
+              {me.canTake && <button className="btn-wood big" onClick={take}>{L('Iau pachetul', 'Take the pile')}</button>}
             </div>
           </div>
         )}
