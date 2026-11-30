@@ -26,6 +26,7 @@ export function AddChips() {
   const left = rb.max - (me.chipsAdded ?? 0);
   if (left <= 0) return null;
   const out = me.status !== 'ACTIVE' || me.score <= 0;
+  if (me.pendingChips > 0 && v!.phase !== 'ROUND_RESULT' && v!.phase !== 'MATCH_FINISHED') return <span className="muted">🪙 +{me.pendingChips} {t('chips_next_round')}</span>;
   return <button className={out ? 'btn-gold big' : 'btn-wood'} onClick={() => send({ t: 'addChips' })} data-nav="btn">🪙 {t('add_chips')} +{rb.amount} <small>({left} {t('chips_left')})</small></button>;
 }
 

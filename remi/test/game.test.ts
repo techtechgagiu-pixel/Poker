@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { defaultConfig } from '../src/engine/config';
-import { newMatch, startRound, draw, discard, activatePass, declareAtu, close, tileLocations, GameState, checkClose, canTakeDiscard, pause, resume, agreeDraw, cornerEligible, passBlocksSeat } from '../src/engine/game';
+import { newMatch, startRound, draw, discard, activatePass, declareAtu, close, tileLocations, GameState, checkClose, canTakeDiscard, pause, resume, agreeDraw, cornerEligible, passBlocksSeat, addChips } from '../src/engine/game';
 import { seededRng, isRealJoker, tileFace } from '../src/engine/tiles';
 import { buildView } from '../src/engine/view';
 import { decideDraw, decideDiscard } from '../src/engine/bot';
@@ -526,5 +526,19 @@ describe('PASS and the discard on the left', () => {
     expect(passBlocksSeat(g, cfg, 1)).toBe(false);
     expect(passBlocksSeat(g, cfg, 0)).toBe(true);
     expect(passBlocksSeat(g, cfg, 2)).toBe(true);
+  });
+});
+
+describe('Adaugă fișe / credit during a round', () => {
+  it('is credited when the next round is dealt', () => {
+    const cfg = defaultConfig(); cfg.rebuy = { enabled: true, amount: 30, max: 3 };
+    const g = newMatch([{ name: 'A', isBot: false }, { name: 'B', isBot: false }, { name: 'C', isBot: false }], cfg, 0);
+    startRound(g, cfg, seededRng(3), 0);
+    g.seats[2].score = 0; g.seats[2].status = 'ELIMINATED';
+    addChips(g, cfg, 2, 0);
+    expect(g.seats[2].score).toBe(0); expect(g.seats[2].pendingChips).toBe(30);
+    g.phase = 'ROUND_RESULT';
+    startRound(g, cfg, seededRng(4), 1);
+    expect(g.seats[2].score).toBe(30); expect(g.seats[2].status).toBe('ACTIVE'); expect(g.hands[2].length).toBeGreaterThanOrEqual(14);
   });
 });

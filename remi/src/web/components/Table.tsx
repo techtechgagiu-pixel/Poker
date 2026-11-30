@@ -11,7 +11,7 @@ import { passActivatorMustJoker } from '../../engine/game';
 import { detectWins, chooseWin } from '../../engine/validator';
 import type { GameView } from '../../engine/view';
 import type { RoomConfig } from '../../engine/config';
-import { RoundResult, MatchResult, VoteDialog, ChatPanel, SettingsDrawer, HintsPanel, Diagnostics, PausedBanner, SavedBanner } from './Overlays';
+import { AddChips, RoundResult, MatchResult, VoteDialog, ChatPanel, SettingsDrawer, HintsPanel, Diagnostics, PausedBanner, SavedBanner } from './Overlays';
 import { PlayerAvatar } from './Media';
 import { sfx } from '../sound';
 import { onPad } from '../gamepad';
@@ -499,6 +499,7 @@ function TableMenu({ v, cfg }: { v: GameView; cfg: RoomConfig }) {
         <div className="table-menu-pop" role="menu">
           {cfg.pauseVote.enabled && <button onClick={() => pick(v.paused ? 'resume' : 'pause')}>{v.paused ? '▶ ' + t('resume') : '⏸ ' + t('request_pause')}</button>}
           {cfg.drawVote !== false && <button onClick={() => pick('draw')}>🤝 {t('request_draw')}</button>}
+          <div className="menu-chips"><AddChips /></div>
           <button onClick={() => pick('save')}>💾 {t('save_match')}</button>
           <button onClick={() => { if (confirm(t('leave_seat_confirm'))) { send({ t: 'leaveSeat' }); setOpen(false); } }}>🚪 {t('leave_seat_match')}</button>
         </div>
@@ -575,6 +576,7 @@ function MyBadge({ v, seat }: { v: GameView; seat: number }) {
       <DeclineBubble pid={member?.pid ?? null} />
       <div><div className="sb-name">{s.name}{member?.isHost ? ' ♛' : ''}</div><div className="sb-score">{s.score}</div>
         {v.atuDeclaredBy.includes(seat) && <div className="sb-tag gold">ATU</div>}{member?.autoplay && <div className="sb-tag auto">AUTO</div>}{s.status !== 'ACTIVE' && <div className="sb-tag">{t('eliminated')}</div>}</div>
+      {s.status !== 'ACTIVE' && <AddChips />}
     </div>
   );
 }

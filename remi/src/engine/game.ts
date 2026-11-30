@@ -18,6 +18,8 @@ export interface SeatState {
   /** per-match stats */
   /** how many times this player added chips ("fișe") */
   chipsAdded?: number;
+  /** chips bought during a round: credited when the next round is dealt */
+  pendingChips?: number;
   stats: { roundsWon: number; categories: Partial<Record<CategoryKey, number>>; jokerCloses: number; passActivations: number; atuDeclarations: number };
 }
 
@@ -128,6 +130,7 @@ function setDeadline(g: GameState, cfg: RoomConfig, now: number) {
 /** Shuffle, choose indicator, deal 14 (15 to starter). */
 export function startRound(g: GameState, cfg: RoomConfig, rng: Rng, now: number) {
   if (g.phase === 'MATCH_FINISHED') throw new GameError('match_finished');
+  for (const st of g.seats) if (st.pendingChips) { st.score = Math.max(0, st.score) + st.pendingChips; st.pendingChips = 0; st.status = 'ACTIVE'; }
   const active = activeSeats(g);
   if (active.length < 2) throw new GameError('not_enough_players');
   g.phase = 'DEALING';
@@ -433,9 +436,16 @@ export function tileLocations(g: GameState): Map<number, string> {
 export function addChips(g: GameState, cfg: RoomConfig, seat: number, now: number) {
   if (!cfg.rebuy?.enabled) throw new GameError('rebuy_disabled');
   const s = g.seats[seat]; if (!s) throw new GameError('not_player');
-  if (g.phase !== 'ROUND_RESULT' && g.phase !== 'MATCH_FINISHED') throw new GameError('bad_state');
+  if (g.phase === 'LOBBY' || g.phase === 'DEALING') throw new GameError('bad_state');
   if ((s.chipsAdded ?? 0) >= cfg.rebuy.max) throw new GameError('rebuy_limit');
   s.chipsAdded = (s.chipsAdded ?? 0) + 1;
+  if (g.phase !== 'ROUND_RESULT' && g.phase !== 'MATCH_FINISHED') {
+    // a round is running: the chips are credited (and an eliminated player is back in) when the next round is dealt
+    s.pendingChips = (s.pendingChips ?? 0) + cfg.rebuy.amount;
+    ev(g, 'chips', seat, { data: { amount: cfg.rebuy.amount, pending: true } });
+    g.version++;
+    return;
+  }
   s.score = Math.max(0, s.score) + cfg.rebuy.amount; s.status = 'ACTIVE';
   ev(g, 'chips', seat, { data: { amount: cfg.rebuy.amount } });
   if (g.phase === 'MATCH_FINISHED') { g.phase = 'ROUND_RESULT'; g.winner = null; g.finishedAt = null; g.nextRoundAt = now + cfg.nextRoundSeconds * 1000; }
