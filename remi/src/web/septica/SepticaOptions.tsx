@@ -19,6 +19,7 @@ export function SepticaOptions({ room, host }: { room: RoomView; host: boolean }
         </select></label>
       {o.players === 4 && <label className="chk"><input type="checkbox" disabled={dis} checked={o.teams} onChange={(e) => push({ teams: e.target.checked })} /> {L('Pe echipe (locurile 1+3 contra 2+4)', 'Teams (seats 1+3 vs 2+4)')}</label>}
       <label className="chk"><input type="checkbox" disabled={dis} checked={o.voluntaryPass} onChange={(e) => push({ voluntaryPass: e.target.checked })} /> {L('Se poate renunța la răspuns chiar dacă ai carte bună', 'Allow passing even when holding a valid answer')}</label>
+      <label className="chk"><input type="checkbox" disabled={dis} checked={o.freePlay} onChange={(e) => push({ freePlay: e.target.checked })} /> {L('Pot juca altă carte în loc să tai (devine noua carte de tăiat)', 'May play another card instead of cutting (it becomes the new card to answer)')}</label>
       <label>{L('Timp pe mutare (secunde, 0 = nelimitat)', 'Seconds per move (0 = unlimited)')}
         <input type="number" min={0} max={120} disabled={dis} value={cfg.turnSeconds} onChange={(e) => push({}, { turnSeconds: Math.max(0, Math.min(120, Number(e.target.value) || 0)) })} /></label>
       <label className="chk"><input type="checkbox" disabled={dis} checked={cfg.bots.fillEmpty} onChange={(e) => push({}, { bots: { ...cfg.bots, fillEmpty: e.target.checked } } as any)} /> {L('Completează locurile libere cu roboți', 'Fill empty seats with bots')}</label>

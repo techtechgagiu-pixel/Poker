@@ -6,7 +6,7 @@ every hand; a client only ever receives its own cards (`septicaView`).
 
 * Deck: 32 cards (7 8 9 10 J Q K A × ♥ ♦ ♣ ♠). 2, 3 or 4 players (optionally 2 v 2 teams: seats 1+3 vs 2+4).
 * Each player gets 4 cards, a random seat leads. The leader plays any card; its rank is the rank to answer.
-* The next player may answer with the **same rank** or **any 7**, or pass (a player with no legal card passes automatically;
+* The next player may cut with the **same rank** or **any 7**, play **any other card** (it becomes the new card to answer and its player the last to play — option "free play", default on), or pass (a player with no legal card passes automatically;
   the host can forbid voluntary passing when an answer exists — default: allowed).
 * An answer hands the turn to the next player, who may again answer (same rank or 7) or pass.
 * The first pass ends the trick: the **last player who played a card takes the pile** and leads next.

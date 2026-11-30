@@ -23,7 +23,7 @@ export function SepticaHome() {
     try {
       const config = { ...defaultConfig(), turnSeconds: secs };
       config.bots = { fillEmpty: true, difficulty: level };
-      const r = await api('/api/rooms', { body: { name, config, mode, kind: 'septica', septica: { players, teams: players === 4 && teams, voluntaryPass: true } } });
+      const r = await api('/api/rooms', { body: { name, config, mode, kind: 'septica', septica: { players, teams: players === 4 && teams, voluntaryPass: true, freePlay: true } } });
       roomTokens.set(r.code, { token: r.token, pid: r.pid });
       if (mode === 'bots') sessionStorage.setItem('remi.autostart', r.code);
       navigate('/room/' + r.code);
@@ -84,6 +84,7 @@ export function SepticaRules() {
         <ul>
           <li>{L('Primul jucător aruncă orice carte. Valoarea ei este valoarea pe care trebuie s-o „taie” ceilalți.', 'The leader plays any card. Its rank is the rank the others must beat.')}</li>
           <li>{L('Următorul jucător poate răspunde cu o carte de aceeași valoare sau cu orice 7 (șeptarul taie orice). Dacă nu vrea sau nu poate, spune „Trec”.', 'The next player may answer with a card of the same rank or with any 7 (a 7 beats anything). If they cannot or do not want to, they pass.')}</li>
+          <li>{L('Dacă ai carte de tăiat dar nu vrei să o dai, poți juca orice altă carte: aceea devine noua carte de tăiat, iar tu ești ultimul care a pus carte (iei pachetul dacă ceilalți trec).', 'If you hold a cutting card but do not want to use it, you may play any other card: it becomes the new card to answer and you are the last one who played (you take the pile if the others pass).')}</li>
           <li>{L('Cine răspunde dă rândul mai departe, iar următorul poate răspunde la rândul lui cu aceeași valoare sau cu un 7.', 'Whoever answers passes the turn on; the next player may again answer with the same rank or a 7.')}</li>
           <li>{L('Prima dată când cineva trece, mâna se termină: ultimul jucător care a pus o carte ia toate cărțile de pe masă și deschide mâna următoare.', 'The first time somebody passes, the trick ends: the last player who put a card down takes all cards on the table and leads next.')}</li>
           <li>{L('După fiecare mână toți trag din talon până la 4 cărți (începe cel care a luat). Când talonul s-a golit, se joacă cu cărțile rămase.', 'After each trick everyone draws back up to 4 cards (the taker first). When the stock is empty, play on with what is left.')}</li>

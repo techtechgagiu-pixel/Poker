@@ -106,10 +106,10 @@ export function SepticaTable() {
               {me.myTurn && <Countdown v={v} serverOffset={off} />}
             </div>
             <div className="sept-hand">
-              {me.hand.map((c) => <SCard key={c} id={c} legal={me.myTurn && me.legal.includes(c)} dim={me.myTurn && v.table.length > 0 && !me.legal.includes(c)} onClick={me.myTurn ? () => play(c) : undefined} />)}
+              {me.hand.map((c) => <SCard key={c} id={c} legal={me.myTurn && (v.table.length === 0 ? me.legal.includes(c) : me.cuts.includes(c))} dim={me.myTurn && v.table.length > 0 && !me.cuts.includes(c) && !me.legal.includes(c)} onClick={me.myTurn ? () => play(c) : undefined} />)}
             </div>
             <div className="sept-actions">
-              {me.myTurn && <span className="sept-hint">{v.table.length === 0 ? L('Aruncă o carte', 'Play a card') : me.legal.length ? L('Taie sau trece', 'Beat it or pass') : L('Nu ai ce tăia — trece', 'Nothing to beat with — pass')}</span>}
+              {me.myTurn && <span className="sept-hint">{v.table.length === 0 ? L('Aruncă o carte', 'Play a card') : me.cuts.length ? L('Taie, joacă altă carte sau trece', 'Cut, play another card or pass') : me.legal.length ? L('Nu ai ce tăia — joacă altă carte sau trece', 'Nothing to cut with — play another card or pass') : L('Trece', 'Pass')}</span>}
               {hintCanPass && <button className="btn-wood big" disabled={!me.canPass} onClick={pass}>{L('Trec (iau pachetul celuilalt)', 'Pass')}</button>}
             </div>
           </div>

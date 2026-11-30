@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { newSeptica, playCard, passTurn, legalCards, cardRank, isPointCard, autoMove, septicaView, septicaBot, defaultSepticaOpts, SepticaState } from '../src/engine/septica';
+import { newSeptica, playCard, passTurn, legalCards, cutCards, cardRank, isPointCard, autoMove, septicaView, septicaBot, defaultSepticaOpts, SepticaState } from '../src/engine/septica';
 import { secureRng } from '../src/engine/tiles';
 
 const mk = (n: 2 | 3 | 4, teams = false) =>
@@ -16,7 +16,7 @@ describe('Septică engine', () => {
     }
   });
   it('same rank or any 7 answers; others rejected', () => {
-    const g = mk(2);
+    const g = mk(2); g.opts.freePlay = false;
     const lead = g.current, other = (lead + 1) % 2;
     g.hands[lead] = [8, 1, 2, 3]; // card 8 = rank 7? (id%8==0 -> 7)
     g.hands[lead] = [1, 9, 17, 25]; // rank 8 in four suits
@@ -28,7 +28,7 @@ describe('Septică engine', () => {
     expect(g.rank).toBe(8);
   });
   it('first pass ends the trick; last player to play takes the pile', () => {
-    const g = mk(3);
+    const g = mk(3); g.opts.freePlay = false;
     const a = g.current, b = (a + 1) % 3, c = (a + 2) % 3;
     g.hands[a] = [1, 2, 3, 4]; g.hands[b] = [9, 10, 11, 12]; g.hands[c] = [5, 6, 7, 13];
     playCard(g, a, 1, 0); // rank 8
@@ -76,5 +76,18 @@ describe('Septică engine', () => {
   it('point cards are tens and aces', () => {
     expect([...Array(32).keys()].filter(isPointCard).length).toBe(8);
     expect(cardRank(0)).toBe(7);
+  });
+  it('free play: with a cutting card in hand any other card may be played and becomes the new rank to answer', () => {
+    const g = mk(3);
+    const a = g.current, b = (a + 1) % 3, c = (a + 2) % 3;
+    g.hands[a] = [1, 2, 3, 4]; g.hands[b] = [9, 10, 0, 12]; g.hands[c] = [17, 18, 19, 20];
+    playCard(g, a, 1, 0); // rank 8
+    expect(cutCards(g, b).sort()).toEqual([0, 9]); // the 8 and the 7 cut
+    expect(legalCards(g, b).length).toBe(4); // but anything may be played
+    playCard(g, b, 10, 0); // a 9 (does not cut) is played instead
+    expect(g.rank).toBe(9); expect(g.last).toBe(b);
+    expect(cutCards(g, c)).toEqual([18]); // now a 9 (id 18) or a 7 is needed
+    passTurn(g, c, 0);
+    expect(g.taken[b].length).toBe(2); expect(g.current).toBe(b); // b played last: takes the pile
   });
 });

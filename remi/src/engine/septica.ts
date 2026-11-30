@@ -23,13 +23,13 @@ export const isPointCard = (id: number) => cardRank(id) === 10 || cardRank(id) =
 
 export class SepticaError extends Error { constructor(public code: string) { super(code); } }
 
-export interface SepticaOpts { players: 2 | 3 | 4; teams: boolean; voluntaryPass: boolean }
-export const defaultSepticaOpts = (): SepticaOpts => ({ players: 4, teams: false, voluntaryPass: true });
+export interface SepticaOpts { players: 2 | 3 | 4; teams: boolean; voluntaryPass: boolean; /** any card may be played instead of cutting: a non-cutting card becomes the new rank to answer */ freePlay: boolean }
+export const defaultSepticaOpts = (): SepticaOpts => ({ players: 4, teams: false, voluntaryPass: true, freePlay: true });
 
 export function sanitizeSepticaOpts(i: unknown): SepticaOpts {
   const o = (i && typeof i === 'object' ? i : {}) as any; const d = defaultSepticaOpts();
   const players = [2, 3, 4].includes(o.players) ? o.players : d.players;
-  return { players, teams: players === 4 && o.teams === true, voluntaryPass: typeof o.voluntaryPass === 'boolean' ? o.voluntaryPass : d.voluntaryPass };
+  return { players, teams: players === 4 && o.teams === true, voluntaryPass: typeof o.voluntaryPass === 'boolean' ? o.voluntaryPass : d.voluntaryPass, freePlay: typeof o.freePlay === 'boolean' ? o.freePlay : d.freePlay };
 }
 
 export interface SepticaSeat { seat: number; name: string; isBot: boolean; score: number; status: 'ACTIVE'; stats: { tricks: number; cards: number } }
@@ -81,14 +81,19 @@ export function newSeptica(players: { name: string; isBot: boolean }[], opts: Se
 
 const next = (g: SepticaState, seat: number) => (seat + 1) % g.seats.length;
 
-export function legalCards(g: SepticaState, seat: number): number[] {
+/** Cards that cut the pile: same rank as the card to answer, or any 7. */
+export function cutCards(g: SepticaState, seat: number): number[] {
   const h = g.hands[seat] ?? [];
   if (g.table.length === 0) return h.slice();
   return h.filter((c) => cardRank(c) === g.rank || cardRank(c) === 7);
 }
+/** Cards that may be played now: with freePlay any card (a non-cutting card becomes the new rank to answer). */
+export function legalCards(g: SepticaState, seat: number): number[] {
+  return g.table.length === 0 || g.opts.freePlay ? (g.hands[seat] ?? []).slice() : cutCards(g, seat);
+}
 export function canPassNow(g: SepticaState, seat: number): boolean {
   if (g.table.length === 0) return false; // the leader must play
-  return g.opts.voluntaryPass || legalCards(g, seat).length === 0;
+  return g.opts.voluntaryPass || cutCards(g, seat).length === 0;
 }
 
 function setDeadline(g: SepticaState, now: number) { g.turnDeadline = g.turnSeconds > 0 ? now + g.turnSeconds * 1000 : null; }
@@ -104,7 +109,7 @@ export function playCard(g: SepticaState, seat: number, card: number, now: numbe
   if (!g.hands[seat].includes(card)) throw new SepticaError('not_owner');
   if (!legalCards(g, seat).includes(card)) throw new SepticaError('illegal_card');
   g.hands[seat].splice(g.hands[seat].indexOf(card), 1);
-  if (g.table.length === 0) g.rank = cardRank(card);
+  if (g.table.length === 0 || !(cardRank(card) === g.rank || cardRank(card) === 7)) g.rank = cardRank(card);
   g.table.push({ card, by: seat });
   g.last = seat;
   ev(g, 'play', seat, { card });
@@ -197,7 +202,7 @@ export function autoMove(g: SepticaState, seat: number, now: number) {
     return playCard(g, seat, h[0], now);
   }
   if (canPassNow(g, seat)) return passTurn(g, seat, now);
-  const l = legalCards(g, seat).sort((a, b) => Number(cardRank(a) === 7) - Number(cardRank(b) === 7));
+  const l = cutCards(g, seat).sort((a, b) => Number(cardRank(a) === 7) - Number(cardRank(b) === 7));
   return playCard(g, seat, l[0], now);
 }
 
@@ -211,7 +216,7 @@ export interface SepticaView {
   lastTrick: SepticaState['lastTrick']; winner: number | null; draw: boolean; result: SepticaResult | null;
   events: SepticaEvent[]; startedAt: number; finishedAt: number | null;
   /** only the viewer's own cards; opponents' hands and the stock order are never sent */
-  me: null | { seat: number; hand: number[]; legal: number[]; canPass: boolean; myTurn: boolean };
+  me: null | { seat: number; hand: number[]; legal: number[]; /** cards that cut the pile */ cuts: number[]; canPass: boolean; myTurn: boolean };
 }
 
 export function septicaView(g: SepticaState, seat: number | null): SepticaView {
@@ -222,7 +227,7 @@ export function septicaView(g: SepticaState, seat: number | null): SepticaView {
     seats: g.seats.map((s, i) => ({ seat: s.seat, name: s.name, isBot: s.isBot, score: s.score, status: 'ACTIVE', tiles: g.hands[i].length, taken: g.taken[i].length, tricks: s.stats.tricks })),
     turnDeadline: g.turnDeadline, paused: g.pausedRemaining !== null, pausedRemaining: g.pausedRemaining,
     lastTrick: g.lastTrick, winner: g.winner, draw: g.draw, result: g.result, events: g.events.slice(-10), startedAt: g.startedAt, finishedAt: g.finishedAt,
-    me: mine === null ? null : { seat: mine, hand: g.hands[mine].slice().sort((a, b) => cardSuit(a) - cardSuit(b) || cardRank(a) - cardRank(b)), legal: g.current === mine ? legalCards(g, mine) : [],
+    me: mine === null ? null : { seat: mine, hand: g.hands[mine].slice().sort((a, b) => cardSuit(a) - cardSuit(b) || cardRank(a) - cardRank(b)), legal: g.current === mine ? legalCards(g, mine) : [], cuts: g.current === mine && g.table.length ? cutCards(g, mine) : [],
       canPass: g.current === mine && canPassNow(g, mine), myTurn: g.current === mine && g.phase === 'WAITING_FOR_DISCARD' },
   };
 }
@@ -243,7 +248,7 @@ export function septicaBot(v: SepticaView, level: SLevel, rng: Rng): SepticaMove
     pool.sort((a, b) => count(rankOf(b)) - count(rankOf(a)) || rankOf(a) - rankOf(b));
     return { type: 'play', card: pool[0] };
   }
-  const legal = me.legal; const pile = v.table.map((t) => t.card);
+  const legal = me.cuts; const pile = v.table.map((t) => t.card);
   const pts = pile.filter(isPointCard).length;
   if (!legal.length) return { type: 'pass' };
   const same = legal.filter((c) => rankOf(c) !== 7); const sevens = legal.filter((c) => rankOf(c) === 7);
