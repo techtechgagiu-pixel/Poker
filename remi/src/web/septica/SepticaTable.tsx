@@ -13,7 +13,7 @@ const SUITS = ['♥', '♦', '♣', '♠']; const RANKS: Record<number, string> 
 export const SCard = memo(function SCard({ id, legal, cut, dim, onClick, small, fresh }: { id: number; legal?: boolean; cut?: boolean; dim?: boolean; onClick?: () => void; small?: boolean; fresh?: boolean }) {
   const suit = cardSuit(id); const r = RANKS[cardRank(id)];
   return (
-    <button type="button" className={`scard s${suit} ${legal ? 'legal' : ''} ${cut ? 'cut' : ''} ${dim ? 'dim' : ''} ${small ? 'small' : ''} ${fresh ? 'fresh' : ''} ${isPointCard(id) ? 'pt' : ''}`} onClick={onClick} disabled={!onClick} aria-label={`${r}${SUITS[suit]}`} data-card={id}>
+    <button type="button" className={`scard s${suit} ${legal ? 'legal' : ''} ${cut ? 'cut' : ''} ${dim ? 'dim' : ''} ${small ? 'small' : ''} ${fresh ? 'fresh' : ''} ${isPointCard(id) ? 'pt' : ''}`} onClick={onClick} aria-disabled={!onClick} aria-label={`${r}${SUITS[suit]}`} data-card={id}>
       <span className="c-tl">{r}<i>{SUITS[suit]}</i></span><span className="c-mid">{SUITS[suit]}</span><span className="c-br">{r}<i>{SUITS[suit]}</i></span>
     </button>
   );

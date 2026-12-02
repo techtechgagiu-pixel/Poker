@@ -250,7 +250,11 @@ export function GameTable() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else if (document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await (screen.orientation as any)?.lock?.('landscape').catch(() => null); }
-      else { document.body.classList.toggle('immersive'); setFs(document.body.classList.contains('immersive')); window.scrollTo(0, 1); }
+      else {
+        document.body.classList.toggle('immersive'); setFs(document.body.classList.contains('immersive')); window.scrollTo(0, 1);
+        // iPhone Safari has no fullscreen API for pages: explain the one real way to get it
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator as any).standalone) toast(t('ios_fullscreen_hint'), 'info');
+      }
     } catch { document.body.classList.toggle('immersive'); setFs(document.body.classList.contains('immersive')); }
   };
   useEffect(() => { const h = () => setFs(!!document.fullscreenElement || document.body.classList.contains('immersive')); document.addEventListener('fullscreenchange', h); return () => document.removeEventListener('fullscreenchange', h); }, []);
@@ -333,7 +337,7 @@ export function GameTable() {
   const currentName = v.seats[v.current]?.name;
 
   return (
-    <div style={{ ['--z' as any]: zf }} className={`table-root ${cfg.training ? 'joker-hints' : ''} zoom-${settings.tableZoom ?? 1} theme-${settings.theme} ${qualityClass} ${settings.highContrast ? 'hc' : ''} ${settings.reducedMotion || settings.skipAnim ? 'rm' : ''}`}>
+    <div style={{ ['--z' as any]: zf, ['--fit' as any]: fit.s }} className={`table-root ${cfg.training ? 'joker-hints' : ''} zoom-${settings.tableZoom ?? 1} theme-${settings.theme} ${qualityClass} ${settings.highContrast ? 'hc' : ''} ${settings.reducedMotion || settings.skipAnim ? 'rm' : ''}`}>
       <div className="table-canvas" ref={canvas} style={{ width: Wc, height: H, transform: `translate(calc(-50% + ${fit.ox}px), calc(-50% + ${fit.oy}px)) scale(${fit.s})` }}>
         <div className="wood-frame" />
         <div className="felt" style={{ top: feltTop, bottom: meH }}><div className="felt-logo">Gagiu's<br />WorkArt</div></div>

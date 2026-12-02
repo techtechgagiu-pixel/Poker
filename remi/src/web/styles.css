@@ -617,3 +617,34 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
 .media-diag { position: fixed; top: 60px; right: 12px; z-index: 120; width: min(420px, calc(100vw - 24px)); background: var(--panel); color: var(--ink); border: 1px solid var(--gold-2); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); font-size: 14px; }
 .media-diag .tip { color: var(--gold); margin: 6px 0 0; }
 .scard.legal { box-shadow: 0 6px 12px rgba(0,0,0,.5); } .scard.cut { box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgba(0,0,0,.5); }
+
+/* ===== Playing in a phone browser (no installed app): controls stay finger-sized however far the table is scaled down ===== */
+.table-root .tb-btn, .table-root .tb-pill { height: max(46px, calc(27px / var(--fit, 1))); min-width: max(46px, calc(27px / var(--fit, 1))); font-size: max(20px, calc(17px / var(--fit, 1))); }
+.table-root .tb-btn svg { width: max(22px, calc(18px / var(--fit, 1))); height: max(22px, calc(18px / var(--fit, 1))); }
+.table-root .table-menu .small-btn { min-height: max(34px, calc(27px / var(--fit, 1))); font-size: max(14px, calc(14px / var(--fit, 1))); font-weight: 700; }
+.table-root .table-menu-pop { min-width: max(240px, calc(250px / var(--fit, 1))); }
+.table-root .table-menu-pop button { font-size: max(17px, calc(17px / var(--fit, 1))); padding: max(10px, calc(10px / var(--fit, 1))) 12px; }
+.table-root, .sept-table { height: 100dvh; }
+
+/* ===== Septică on short landscape screens (phone browser with its bars visible) ===== */
+@media (max-height: 520px) {
+  .sept-top { padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left)); gap: 6px; flex-wrap: nowrap; }
+  .sept-top .tb-btn, .sept-top .small-btn { height: 40px; min-width: 40px; font-size: 18px; }
+  .sept-top .btn-auto { height: 40px; padding: 0 10px; font-size: 14px; }
+  .sept-top .sept-info { font-size: 13px; order: 0; flex-basis: auto; line-height: 1.15; }
+  .sept-tools { gap: 4px; flex-wrap: nowrap; }
+  .sept-seat.top { top: 2px; flex-direction: row; gap: 8px; }
+  .sept-seat.top .sept-badge { transform: none; }
+  .sept-badge { padding: 2px 8px 2px 2px; gap: 6px; } .sept-badge .avatar { width: 40px; height: 46px; font-size: 16px; }
+  .sept-badge .sb-name { font-size: 12px; max-width: 80px; } .sept-badge .sb-score { font-size: 12px; }
+  .sept-seat.left, .sept-seat.right { top: 24%; } .sept-seat .scard.small { width: 26px; height: 38px; } .sept-seat .sback-row .scard + .scard { margin-left: -16px !important; }
+  .sept-pile { width: 230px; height: 90px; } .sept-played .scard { width: 44px; height: 64px; } .sept-played .scard .c-mid { font-size: 24px; } .sept-played .scard .c-tl, .sept-played .scard .c-br { font-size: 12px; }
+  .sept-played small { display: none; } .sept-empty { font-size: 12px; max-width: 200px; }
+  .sept-stock { left: auto; right: calc(50% + 150px); top: 50%; transform: translateY(-50%); } .sept-stock .scard { width: 30px; height: 44px; }
+  .sept-me { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 8px; padding: 2px 8px max(4px, env(safe-area-inset-bottom)); }
+  .sept-me .sept-badge.me { align-self: end; flex-direction: column; border-radius: 12px; padding: 4px; } .sept-badge.me .avatar { width: 44px; height: 50px; }
+  .sept-hand { padding-top: 12px; gap: 4px; justify-content: center; } .sept-hand .scard { width: 52px; height: 76px; } .sept-hand .scard .c-mid { font-size: 28px; } .sept-hand .scard .c-tl, .sept-hand .scard .c-br { font-size: 14px; }
+  .sept-actions { flex-direction: column; align-items: stretch; min-height: 0; max-width: 150px; gap: 4px; } .sept-hint { font-size: 12px; line-height: 1.15; }
+  .sept-actions .btn-wood { padding: 8px 10px; font-size: 14px; }
+}
+.sept-top .small-btn { white-space: nowrap; width: auto; padding: 0 14px; }
