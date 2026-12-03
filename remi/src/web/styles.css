@@ -568,3 +568,4 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
 .reveal-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; flex-wrap: wrap; } .reveal-row > b { min-width: 90px; font-size: 14px; }
 .reveal-row.winner > b { color: var(--gold); } .reveal-tiles { display: flex; gap: 2px; flex-wrap: wrap; }
 .reveal-tiles { flex-direction: column; } .reveal-line { display: flex; gap: 2px; } .reveal-gap { display: inline-block; width: 14px; }
+.sb-tag.pass { background: linear-gradient(180deg, #6d42a0, #3a1f5e); color: #fff; font-weight: 900; letter-spacing: .06em; }

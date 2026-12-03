@@ -376,6 +376,7 @@ export function GameTable() {
                 <span className="tiles-badge" title="Piese">{s.tiles}</span>
                 <div className="sb-name">{s.name}{member?.isHost ? ' ♛' : ''}</div>
                 <div className="sb-score">{s.score}</div>
+                {v.pass.active && v.pass.by === s.seat && <div className="sb-tag pass">{t('pass_active')}{v.pass.turnsLeft !== null ? ` · ${v.pass.turnsLeft}` : ''}</div>}
                 {s.status !== 'ACTIVE' && <div className="sb-tag">{t('eliminated')}</div>}
                 {member?.autoplay && s.status === 'ACTIVE' && <div className="sb-tag auto">AUTO</div>}
                 {member?.away && s.status === 'ACTIVE' && <div className="sb-tag auto">🤖 {t('robot_plays')}</div>}
@@ -422,7 +423,6 @@ export function GameTable() {
             </div>
           )}
         </div>
-        {v.pass.active && <div className="pass-banner">{t('pass_active')}{v.pass.turnsLeft !== null ? ` · ${v.pass.turnsLeft}` : ''}</div>}
         <div className="turn-banner" style={{ left: cx, top: Math.min(cy + 70 * zf + 20, feltBottom - 34) }}>
           {v.phase.startsWith('WAITING') ? (myTurn ? <b className="you">{t('your_turn')}</b> : <span>{t('turn_of')} <b>{currentName}</b></span>) : null}
         </div>
@@ -580,7 +580,7 @@ function MyBadge({ v, seat }: { v: GameView; seat: number }) {
       <PlayerAvatar pid={member?.pid ?? null} name={s.name} isBot={s.isBot} flaming={v.pass.active && v.pass.by === seat} />
       <DeclineBubble pid={member?.pid ?? null} />
       <div><div className="sb-name">{s.name}{member?.isHost ? ' ♛' : ''}</div><div className="sb-score">{s.score}</div>
-        {v.atuDeclaredBy.includes(seat) && <div className="sb-tag gold">ATU</div>}{member?.autoplay && <div className="sb-tag auto">AUTO</div>}{s.status !== 'ACTIVE' && <div className="sb-tag">{t('eliminated')}</div>}</div>
+        {v.pass.active && v.pass.by === seat && <div className="sb-tag pass">{t('pass_active')}{v.pass.turnsLeft !== null ? ` · ${v.pass.turnsLeft}` : ''}</div>}{v.atuDeclaredBy.includes(seat) && <div className="sb-tag gold">ATU</div>}{member?.autoplay && <div className="sb-tag auto">AUTO</div>}{s.status !== 'ACTIVE' && <div className="sb-tag">{t('eliminated')}</div>}</div>
       {s.status !== 'ACTIVE' && <AddChips />}
     </div>
   );
