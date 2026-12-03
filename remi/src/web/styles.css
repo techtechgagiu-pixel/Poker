@@ -648,3 +648,7 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
   .sept-actions .btn-wood { padding: 8px 10px; font-size: 14px; }
 }
 .sept-top .small-btn { white-space: nowrap; width: auto; padding: 0 14px; }
+.modal.result { max-height: 94dvh; overflow-y: auto; }
+.reveal-hands { margin: 8px 0; text-align: left; } .reveal-hands h4 { margin: 4px 0; color: var(--gold); }
+.reveal-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; flex-wrap: wrap; } .reveal-row > b { min-width: 90px; font-size: 14px; }
+.reveal-row.winner > b { color: var(--gold); } .reveal-tiles { display: flex; gap: 2px; flex-wrap: wrap; }

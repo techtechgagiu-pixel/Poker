@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore, useMedia, defaultSettings } from '../store';
 import { useT, TKey } from '../i18n';
 import { Series } from './Series';
+import { RevealHands } from './RevealHands';
 import { useClickOutside } from '../useOutside';
 import { send } from '../net';
 import { Tile } from './Tile';
@@ -61,6 +62,7 @@ export function RoundResult() {
             {r.potAdded > 0 && <span>🏺 {t('corner_added')}: <b>{r.potAdded}</b> · {t('corner')}: <b className="gold">{v.pot}</b></span>}
           </div>
         )}
+        <RevealHands v={v} />
         <table className="score-table">
           <thead><tr><th /><th>{t('score_before')}</th><th>{t('score_after')}</th></tr></thead>
           <tbody>{v.seats.map((s) => (
@@ -95,6 +97,7 @@ export function MatchResult() {
               <td className="small">{Object.entries(s.stats.categories).map(([k, n]) => `${t(('cat_' + k) as TKey)} ×${n}`).join(', ') || '—'}</td></tr>
           ))}</tbody>
         </table>
+        <RevealHands v={v} />
         <Series />
         <p className="muted">{t('rounds')}: {v.round} · {t('duration')}: {mins} min</p>
         <div className="modal-actions">

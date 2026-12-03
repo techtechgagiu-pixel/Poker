@@ -488,6 +488,14 @@ describe('cumul and colț (corner pot)', () => {
     while (g.phase !== 'ROUND_RESULT' && guard++ < 500) { const s = g.current; if (g.phase === 'WAITING_FOR_DRAW') draw(g, cfg, s, 'pile', 0); discard(g, cfg, s, g.hands[s].at(-1)!, 0); }
     expect(g.result!.drawReason).toBe('pile'); expect(g.pot).toBe(28);
   });
+  it('round result reveals every player\'s tiles', () => {
+    const { g, cfg } = mk(67);
+    let guard = 0;
+    while (g.phase !== 'ROUND_RESULT' && guard++ < 500) { const s = g.current; if (g.phase === 'WAITING_FOR_DRAW') draw(g, cfg, s, 'pile', 0); discard(g, cfg, s, g.hands[s].at(-1)!, 0); }
+    const hs = g.result!.hands!;
+    expect(hs.length).toBe(g.seats.length);
+    expect(hs.some((h) => h.length > 0)).toBe(true);
+  });
   it('closing after activating PASS takes the corner', () => {
     expect(cornerEligible(defaultConfig(), 'normalPlain', false, true)).toBe(true);
     expect(cornerEligible(defaultConfig(), 'normalPlain', false, false)).toBe(false);

@@ -42,6 +42,8 @@ export interface RoundResult {
   /** corner pot taken by the winner, or put aside at a draw */
   potWon: number;
   potAdded: number;
+  /** every player's tiles when the round ended, shown face-up to the whole table (empty for players already out) */
+  hands?: number[][];
   /** why a draw happened */
   drawReason?: 'pile' | 'agreed';
 }
@@ -371,7 +373,7 @@ export function close(g: GameState, cfg: RoomConfig, seat: number, discardTile: 
   st.roundsWon++; st.categories[chk.category!] = (st.categories[chk.category!] ?? 0) + 1;
   if (jokerDiscard) st.jokerCloses++;
   g.result = { kind: 'win', winner: seat, category: chk.category!, formations: chk.formations!, hand: h.slice(), discard: discardTile,
-    jokerDiscard, penalty: chk.penalty!, before, after: g.seats.map((s) => s.score), eliminated, collected, potWon, potAdded: 0 };
+    jokerDiscard, penalty: chk.penalty!, before, after: g.seats.map((s) => s.score), eliminated, collected, potWon, potAdded: 0, hands: g.hands.map((x) => x.slice()) };
   ev(g, 'close', seat, { tile: discardTile, data: { category: chk.category, penalty: chk.penalty, hand: h.slice() } });
   for (const s of eliminated) ev(g, 'eliminated', s);
   g.turnDeadline = null;
@@ -400,7 +402,7 @@ function endRoundDraw(g: GameState, cfg: RoomConfig, now: number, reason: 'pile'
     g.pot += potAdded;
   }
   g.result = { kind: 'draw', winner: null, category: null, formations: [], hand: [], discard: null, jokerDiscard: false, penalty: 0, before,
-    after: g.seats.map((s) => s.score), eliminated, collected: 0, potWon: 0, potAdded, drawReason: reason };
+    after: g.seats.map((s) => s.score), eliminated, collected: 0, potWon: 0, potAdded, drawReason: reason, hands: g.hands.map((x) => x.slice()) };
   g.pass = { active: false, by: null, turnsLeft: null, activations: 0, jokerId: null };
   g.turnDeadline = null;
   ev(g, 'draw_round', null, { data: { reason, potAdded } });
