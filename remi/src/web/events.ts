@@ -10,7 +10,12 @@ export function persistRack(l: Layout) {
   const k = useRack.getState().key; if (!k) return;
   saveLocal(k, l);
   clearTimeout(rackSaveTimer);
-  rackSaveTimer = window.setTimeout(() => send({ t: 'rack', layout: l }), 800);
+  rackSaveTimer = window.setTimeout(() => send({ t: 'rack', layout: l, rows: useStore.getState().settings.rackRows }), 800);
+}
+/** Send the current arrangement right away (before a move that may end the round). */
+export function flushRack() {
+  clearTimeout(rackSaveTimer);
+  send({ t: 'rack', layout: useRack.getState().layout, rows: useStore.getState().settings.rackRows });
 }
 useRack.subscribe((s, p) => { if (s.layout !== p.layout) persistRack(s.layout); });
 
@@ -66,14 +71,4 @@ export async function checkAchievements() {
     const st = useStore.getState();
     for (const f of fresh.slice(0, 3)) { st.toast(`🏆 ${st.settings.lang === 'ro' ? 'Realizare deblocată' : 'Achievement unlocked'}: ${f.replace(/_/g, ' ').replace('/', ' · ')}`, 'achievement'); sfx('achievement'); }
   } catch { /* offline */ }
-}
-
-import type { SepticaView } from '../engine/septica';
-/** Sounds for Septică: card played, trick taken, my turn, game over. */
-export function onSepticaView(prev: SepticaView | null, v: SepticaView) {
-  if (!prev) return;
-  if (v.table.length > prev.table.length) sfx('discard');
-  else if (v.lastTrick && v.lastTrick.seq !== prev.lastTrick?.seq) sfx(v.lastTrick.points ? 'pass' : 'move');
-  if (v.me?.myTurn && !prev.me?.myTurn && v.phase === 'WAITING_FOR_DISCARD') sfx('turn');
-  if (v.phase === 'MATCH_FINISHED' && prev.phase !== 'MATCH_FINISHED') sfx(v.winner === v.me?.seat ? 'match' : 'win');
 }

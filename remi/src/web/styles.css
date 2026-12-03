@@ -546,77 +546,14 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
 .controls .ctl-row { flex-wrap: wrap; }
 .controls .ctl-row > button, .controls .ctl-row > .btn-auto { flex: 1 1 calc(50% - 4px); min-width: 0; }
 
-/* ===== Game tabs (top corner) ===== */
-.game-tabs { display: flex; gap: 4px; background: rgba(0,0,0,.4); border-radius: 30px; padding: 3px; border: 1px solid rgba(255,255,255,.12); }
-.game-tabs button { border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 14px; padding: 7px 14px; border-radius: 26px; cursor: pointer; white-space: nowrap; }
-.game-tabs button.on { background: linear-gradient(var(--gold), var(--gold-2)); color: #2a1a0f; }
 .home-head { gap: 8px; flex-wrap: wrap; }
-.sept-create { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; max-width: 760px; margin: 14px auto; text-align: left; }
-.sept-options { display: grid; gap: 10px; text-align: left; }
-.sept-options label { display: flex; flex-direction: column; gap: 4px; }
-.sept-options label.chk { flex-direction: row; align-items: center; gap: 8px; }
-.rules-text { text-align: left; line-height: 1.5; max-width: 760px; margin: 0 auto; }
 
-/* ===== Septică cards ===== */
-.scard { position: relative; width: 74px; height: 108px; border-radius: 9px; background: linear-gradient(#fffdf6, #ece3cc); border: 1px solid #b7a98a; box-shadow: 0 3px 8px rgba(0,0,0,.4); color: #1b1b1b; padding: 0; font-family: Georgia, serif; flex: 0 0 auto; transition: transform .15s, box-shadow .15s, filter .15s; }
-.scard.s0, .scard.s1 { color: #c62f2a; }
-.scard .c-tl, .scard .c-br { position: absolute; font-weight: 800; font-size: 20px; line-height: 1; display: flex; flex-direction: column; align-items: center; }
-.scard .c-tl { top: 6px; left: 7px; } .scard .c-br { bottom: 6px; right: 7px; transform: rotate(180deg); }
-.scard i { font-style: normal; font-size: 16px; }
-.scard .c-mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 46px; opacity: .92; }
-.scard.pt { box-shadow: 0 0 0 2px rgba(226,184,102,.7), 0 3px 8px rgba(0,0,0,.4); }
-.scard.back { background: repeating-linear-gradient(45deg, #7a1f2d 0 6px, #5a1420 6px 12px); border: 2px solid #e8d9b0; }
-.scard.small { width: 46px; height: 66px; border-radius: 6px; } .scard.small .c-mid { font-size: 26px; } .scard.small .c-tl { font-size: 13px; top: 3px; left: 4px; } .scard.small .c-br { display: none; }
-.scard.legal { transform: translateY(-12px); box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgba(0,0,0,.5); cursor: pointer; }
-.scard.legal:hover { transform: translateY(-20px); }
-.scard.dim { filter: brightness(.55); }
-.scard:disabled { cursor: default; }
-.scard.fresh { animation: scard-in .28s ease-out; }
-@keyframes scard-in { from { transform: translateY(-60px) scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ===== Septică table ===== */
-.sept-table { position: fixed; inset: 0; display: flex; flex-direction: column; background: radial-gradient(ellipse at center, var(--felt-1), var(--felt-2) 75%); color: var(--ink); overflow: hidden; }
-.sept-top { display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); background: rgba(0,0,0,.3); z-index: 5; flex-wrap: wrap; }
-.sept-info { flex: 1; text-align: center; font-size: 15px; }
-.sept-tools { display: flex; gap: 6px; align-items: center; }
-.sept-felt { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
-.sept-seat { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 2; }
-.sept-seat.top { top: 6px; left: 50%; transform: translateX(-50%); }
-.sept-seat.left { left: max(12px, env(safe-area-inset-left)); top: 28%; } .sept-seat.right { right: max(12px, env(safe-area-inset-right)); top: 28%; }
-.sept-badge { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.4); padding: 4px 12px 4px 4px; border-radius: 40px; }
-.sept-badge .avatar { width: 62px; height: 70px; font-size: 22px; }
-.sept-badge.me .avatar { width: 72px; height: 82px; }
-.sept-badge.current .avatar, .sept-seat.current .avatar { box-shadow: 0 0 0 4px var(--gold), 0 0 24px rgba(226,184,102,.8); }
-.sept-badge .sb-name { font-weight: 700; font-size: 16px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sept-badge .sb-score { font-weight: 800; color: var(--gold); font-size: 15px; }
 .sc-time { background: var(--gold); color: #2a1a0f; font-weight: 800; border-radius: 12px; padding: 2px 8px; }
 .sback-row { display: flex; }
-.sept-centre { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.sept-pile { position: relative; width: 340px; height: 150px; display: flex; align-items: center; justify-content: center; }
-.sept-played { position: absolute; display: flex; flex-direction: column; align-items: center; transition: transform .25s; }
-.sept-played small { margin-top: 2px; font-size: 11px; opacity: .85; text-shadow: 0 1px 2px #000; }
-.sept-empty { text-align: center; opacity: .85; font-size: 15px; max-width: 280px; }
-.sept-stock { position: absolute; left: calc(50% - 250px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.sept-me { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 8px max(10px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.35)); }
-.sept-hand { display: flex; justify-content: center; gap: 8px; padding-top: 22px; flex-wrap: nowrap; }
-.sept-actions { display: flex; gap: 10px; align-items: center; min-height: 44px; }
-.sept-hint { font-weight: 700; color: var(--gold); text-shadow: 0 1px 2px #000; }
-.sept-spec { align-self: center; margin: 12px; background: rgba(0,0,0,.4); padding: 8px 16px; border-radius: 20px; }
-@media (max-width: 720px), (max-height: 520px) {
-  .scard { width: 58px; height: 84px; } .scard .c-mid { font-size: 34px; } .scard .c-tl, .scard .c-br { font-size: 16px; }
-  .scard.small { width: 34px; height: 50px; } .sept-hand { gap: 4px; }
-  .sept-pile { width: 250px; height: 120px; } .sept-stock { left: 8px; top: -60px; }
-  .sept-badge .avatar { width: 48px; height: 54px; } .sept-badge.me .avatar { width: 54px; height: 62px; }
-  .sept-seat.left, .sept-seat.right { top: 22%; } .sept-badge .sb-name { max-width: 70px; font-size: 13px; }
-  .sept-info { font-size: 12px; order: 3; flex-basis: 100%; }
-}
-@media (max-height: 520px) { .sept-seat.left, .sept-seat.right { top: 10%; } .sept-hand { padding-top: 14px; } }
-.sept-top .table-menu { width: auto; grid-column: auto; }
-.sept-top .table-menu-pop { bottom: auto; top: calc(100% + 6px); }
 .series-box { margin: 10px 0; } .series-box h4 { margin: 4px 0; color: var(--gold); }
 .media-diag { position: fixed; top: 60px; right: 12px; z-index: 120; width: min(420px, calc(100vw - 24px)); background: var(--panel); color: var(--ink); border: 1px solid var(--gold-2); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); font-size: 14px; }
 .media-diag .tip { color: var(--gold); margin: 6px 0 0; }
-.scard.legal { box-shadow: 0 6px 12px rgba(0,0,0,.5); } .scard.cut { box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgba(0,0,0,.5); }
 
 /* ===== Playing in a phone browser (no installed app): controls stay finger-sized however far the table is scaled down ===== */
 .table-root .tb-btn, .table-root .tb-pill { height: max(46px, calc(27px / var(--fit, 1))); min-width: max(46px, calc(27px / var(--fit, 1))); font-size: max(20px, calc(17px / var(--fit, 1))); }
@@ -624,31 +561,10 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
 .table-root .table-menu .small-btn { min-height: max(34px, calc(27px / var(--fit, 1))); font-size: max(14px, calc(14px / var(--fit, 1))); font-weight: 700; }
 .table-root .table-menu-pop { min-width: max(240px, calc(250px / var(--fit, 1))); }
 .table-root .table-menu-pop button { font-size: max(17px, calc(17px / var(--fit, 1))); padding: max(10px, calc(10px / var(--fit, 1))) 12px; }
-.table-root, .sept-table { height: 100dvh; }
+.table-root { height: 100dvh; }
 
-/* ===== Septică on short landscape screens (phone browser with its bars visible) ===== */
-@media (max-height: 520px) {
-  .sept-top { padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left)); gap: 6px; flex-wrap: nowrap; }
-  .sept-top .tb-btn, .sept-top .small-btn { height: 40px; min-width: 40px; font-size: 18px; }
-  .sept-top .btn-auto { height: 40px; padding: 0 10px; font-size: 14px; }
-  .sept-top .sept-info { font-size: 13px; order: 0; flex-basis: auto; line-height: 1.15; }
-  .sept-tools { gap: 4px; flex-wrap: nowrap; }
-  .sept-seat.top { top: 2px; flex-direction: row; gap: 8px; }
-  .sept-seat.top .sept-badge { transform: none; }
-  .sept-badge { padding: 2px 8px 2px 2px; gap: 6px; } .sept-badge .avatar { width: 40px; height: 46px; font-size: 16px; }
-  .sept-badge .sb-name { font-size: 12px; max-width: 80px; } .sept-badge .sb-score { font-size: 12px; }
-  .sept-seat.left, .sept-seat.right { top: 24%; } .sept-seat .scard.small { width: 26px; height: 38px; } .sept-seat .sback-row .scard + .scard { margin-left: -16px !important; }
-  .sept-pile { width: 230px; height: 90px; } .sept-played .scard { width: 44px; height: 64px; } .sept-played .scard .c-mid { font-size: 24px; } .sept-played .scard .c-tl, .sept-played .scard .c-br { font-size: 12px; }
-  .sept-played small { display: none; } .sept-empty { font-size: 12px; max-width: 200px; }
-  .sept-stock { left: auto; right: calc(50% + 150px); top: 50%; transform: translateY(-50%); } .sept-stock .scard { width: 30px; height: 44px; }
-  .sept-me { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 8px; padding: 2px 8px max(4px, env(safe-area-inset-bottom)); }
-  .sept-me .sept-badge.me { align-self: end; flex-direction: column; border-radius: 12px; padding: 4px; } .sept-badge.me .avatar { width: 44px; height: 50px; }
-  .sept-hand { padding-top: 12px; gap: 4px; justify-content: center; } .sept-hand .scard { width: 52px; height: 76px; } .sept-hand .scard .c-mid { font-size: 28px; } .sept-hand .scard .c-tl, .sept-hand .scard .c-br { font-size: 14px; }
-  .sept-actions { flex-direction: column; align-items: stretch; min-height: 0; max-width: 150px; gap: 4px; } .sept-hint { font-size: 12px; line-height: 1.15; }
-  .sept-actions .btn-wood { padding: 8px 10px; font-size: 14px; }
-}
-.sept-top .small-btn { white-space: nowrap; width: auto; padding: 0 14px; }
 .modal.result { max-height: 94dvh; overflow-y: auto; }
 .reveal-hands { margin: 8px 0; text-align: left; } .reveal-hands h4 { margin: 4px 0; color: var(--gold); }
 .reveal-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; flex-wrap: wrap; } .reveal-row > b { min-width: 90px; font-size: 14px; }
 .reveal-row.winner > b { color: var(--gold); } .reveal-tiles { display: flex; gap: 2px; flex-wrap: wrap; }
+.reveal-tiles { flex-direction: column; } .reveal-line { display: flex; gap: 2px; } .reveal-gap { display: inline-block; width: 14px; }

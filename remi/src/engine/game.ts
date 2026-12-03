@@ -44,6 +44,9 @@ export interface RoundResult {
   potAdded: number;
   /** every player's tiles when the round ended, shown face-up to the whole table (empty for players already out) */
   hands?: number[][];
+  /** each player's rack exactly as arranged at the end (null = empty slot), plus its row count; filled in by the room */
+  layouts?: ((number | null)[] | null)[];
+  layoutRows?: (number | null)[];
   /** why a draw happened */
   drawReason?: 'pile' | 'agreed';
 }

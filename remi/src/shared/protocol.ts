@@ -1,7 +1,6 @@
 /** Wire protocol shared by client and server. */
 import type { RoomConfig, CategoryKey } from '../engine/config';
 import type { GameView } from '../engine/view';
-import type { SepticaView, SepticaOpts } from '../engine/septica';
 
 export type SeatSlot = { kind: 'human'; pid: string } | { kind: 'bot'; level: 'easy' | 'medium' | 'hard'; name: string } | { kind: 'empty' };
 
@@ -34,8 +33,6 @@ export interface RoomView {
   mode: 'human' | 'bots' | 'training';
   scenario: string | null;
   /** card game played in this room */
-  kind?: 'remi' | 'septica';
-  septica?: SepticaOpts;
   /** matches won per human in this room */
   series?: { pid: string; name: string; wins: number; played: number }[];
   serverTime: number;
@@ -51,14 +48,14 @@ export type GameAction =
 
 export type ClientMsg =
   | { t: 'act'; aid: string; v: number; a: GameAction }
-  | { t: 'config'; config: RoomConfig; septica?: SepticaOpts }
+  | { t: 'config'; config: RoomConfig }
   | { t: 'ready'; ready: boolean }
   | { t: 'seat'; seat: number; kind: 'bot' | 'empty' | 'take' | 'leave'; level?: 'easy' | 'medium' | 'hard' }
   | { t: 'kick'; pid: string }
   | { t: 'start' }
   | { t: 'chat'; text: string }
   | { t: 'react'; emoji: string }
-  | { t: 'rack'; layout: (number | null)[] }
+  | { t: 'rack'; layout: (number | null)[]; rows?: number }
   | { t: 'nextReady' }
   | { t: 'addChips' }
   | { t: 'vote'; kind: 'pause' | 'resume' | 'save' | 'draw' }
@@ -79,7 +76,7 @@ export interface Hint { kind: string; tiles: number[]; text: string }
 
 export type ServerMsg =
   | { t: 'room'; room: RoomView; you: { pid: string; role: 'player' | 'spectator'; seat: number | null; isHost: boolean } }
-  | { t: 'game'; view: GameView | SepticaView | null; rack?: (number | null)[] | null }
+  | { t: 'game'; view: GameView | null; rack?: (number | null)[] | null }
   | { t: 'err'; code: string; aid?: string }
   | { t: 'ack'; aid: string }
   | { t: 'rtc'; from: string; data: unknown }
