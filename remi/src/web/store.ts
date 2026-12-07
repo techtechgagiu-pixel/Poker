@@ -44,7 +44,7 @@ interface State {
   setSettings: (p: Partial<Settings>) => void;
   route: string; navigate: (to: string, replace?: boolean) => void;
   // authoritative (server) state
-  room: RoomView | null; you: { pid: string; role: 'player' | 'spectator'; seat: number | null; isHost: boolean } | null;
+  room: RoomView | null; you: { pid: string; role: 'player' | 'spectator'; seat: number | null; isHost: boolean; soundsUsed?: string[] } | null;
   game: GameView | null;
   // local visual state
   selected: number[]; historySeat: number | null; hints: Hint[]; pendingAid: string | null; sortOpen: boolean; settingsOpen: boolean; chatOpen: boolean; replayKey: number;

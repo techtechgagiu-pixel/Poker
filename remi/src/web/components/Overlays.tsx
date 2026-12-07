@@ -3,6 +3,7 @@ import { useStore, useMedia, defaultSettings } from '../store';
 import { useT, TKey } from '../i18n';
 import { Series } from './Series';
 import { RevealHands } from './RevealHands';
+import { SOUND_REACTIONS } from '../../shared/sounds';
 import { useClickOutside } from '../useOutside';
 import { send } from '../net';
 import { Tile } from './Tile';
@@ -163,7 +164,7 @@ export function ChatPanel({ onClose }: { onClose: () => void }) {
       <div className="cp-head">{t('chat')} <button onClick={onClose} aria-label={t('close')}>✕</button></div>
       <div className="cp-list" ref={list}>
         {room.chat.filter((c) => !muted.includes(c.pid)).map((c) => (
-          <div key={c.id} className={`cp-msg ${c.kind}`}>{c.kind !== 'system' && <b onClick={() => toggleMute(c.pid)} title={t('mute_player')}>{c.name}: </b>}{c.text}</div>
+          <div key={c.id} className={`cp-msg ${c.kind}`}>{c.kind !== 'system' && <b onClick={() => toggleMute(c.pid)} title={t('mute_player')}>{c.name}: </b>}{c.kind === 'sound' ? `🔊 ${SOUND_REACTIONS.find((x) => x.id === c.text)?.emoji ?? ''} ${SOUND_REACTIONS.find((x) => x.id === c.text)?.ro ?? ''}` : c.text}</div>
         ))}
       </div>
       <div className="cp-quick">{REACT.map((e) => <button key={e} onClick={() => send({ t: 'react', emoji: e })}>{e}</button>)}</div>

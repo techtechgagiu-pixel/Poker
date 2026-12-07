@@ -54,6 +54,7 @@ function open() {
 }
 
 export function disconnect() {
+  import('./components/SoundReactions').then((x) => x.resetRoomChat()).catch(() => null);
   closedByUs = true; clearTimeout(timer); clearInterval(pingTimer);
   if (ws) { try { ws.close(1000); } catch { /* ignore */ } }
   ws = null;
@@ -141,7 +142,7 @@ export function act(a: GameAction): boolean {
 function handle(m: ServerMsg) {
   const s = useStore.getState();
   switch (m.t) {
-    case 'room': s.set({ room: m.room, you: m.you }); break;
+    case 'room': s.set({ room: m.room, you: m.you }); import('./components/SoundReactions').then((x) => x.onRoomChat(m.room.chat)).catch(() => null); break;
     case 'game': {
       if (m.view === null) { s.set({ game: null }); break; }
       const prev = s.game;

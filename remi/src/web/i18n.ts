@@ -142,7 +142,7 @@ const ERR_RO: Record<string, string> = {
   joker_discard_close_disabled: 'Închiderea cu joker aruncat este dezactivată.', pass_needs_two_jokers: 'PASS necesită ambii jokeri reali.', pass_limit: 'Limita PASS a fost atinsă.',
   atu_not_allowed: 'Nu poți arăta atuul acum.', stale_state: 'Starea s-a actualizat — reîncearcă.', host_only: 'Doar gazda poate face asta.', rules_locked: 'Regulile sunt blocate în timpul partidei.',
   players_not_ready: 'Nu toți jucătorii sunt gata.', not_enough_players: 'Sunt necesari cel puțin 2 jucători.', no_category_enabled: 'Activează cel puțin o categorie de închidere.',
-  room_not_found: 'Masa nu există.', room_full: 'Masa este plină.', rate_limited: 'Prea multe cereri. Așteaptă puțin.', maintenance: 'Mentenanță: partidele noi sunt oprite.',
+  sound_used: 'Ai folosit deja sunetul ăsta în meciul ăsta.', bad_sound: 'Sunet necunoscut.', sound_in_game_only: 'Sunetele merg doar în timpul meciului.', room_not_found: 'Masa nu există.', room_full: 'Masa este plină.', rate_limited: 'Prea multe cereri. Așteaptă puțin.', maintenance: 'Mentenanță: partidele noi sunt oprite.',
   paused: 'Jocul este în pauză.', chat_disabled: 'Chatul este dezactivat.', player_disconnected: 'Un jucător este deconectat.', pause_limit: 'Ai atins limita de pauze.',
   vote_in_progress: 'Un vot este deja în curs.', hints_training_only: 'Sugestiile sunt disponibile doar în antrenament.', tournament_participants_only: 'Doar participanții turneului pot juca aici.',
   spectators_disabled: 'Spectatorii nu sunt permiși.', draw_vote_disabled: 'Remiza prin vot este dezactivată.', login_required: 'Trebuie să fii conectat.', username_taken: 'Numele de utilizator este ocupat.', bad_username: 'Utilizator invalid (3-20 caractere: litere, cifre, _ .).',

@@ -8,6 +8,7 @@ import { Rack, moveTiles, rackHit, meAreaHeight } from './Rack';
 import { isRealJoker, tileFace } from '../../engine/tiles';
 import { findClose } from '../../engine/bot';
 import { passActivatorMustJoker } from '../../engine/game';
+import { SoundButton, SoundFloats } from './SoundReactions';
 import { detectWins, chooseWin } from '../../engine/validator';
 import type { GameView } from '../../engine/view';
 import type { RoomConfig } from '../../engine/config';
@@ -354,6 +355,7 @@ export function GameTable() {
           <div className="tb-actions">
             <LastMoveButton v={v} />
             <MediaButtons />
+            <SoundButton />
             {cfg.chat && <button className="tb-btn" data-toggle="chat" onClick={() => setChatOpen((x) => !x)} aria-label={t('chat')} data-nav="btn">💬<ChatBadge /></button>}
             <button className="tb-pill btn" data-toggle="people" onClick={() => setPeopleOpen((x) => !x)} title={t('players')} aria-label={t('players')}>👥 {room.members.filter((m) => m.role === 'player').length}</button>
             <button className="tb-pill btn" data-toggle="people" onClick={() => setPeopleOpen((x) => !x)} title={t('spectators')} aria-label={t('spectators')}>👁 {room.members.filter((m) => m.role === 'spectator').length}</button>
@@ -429,6 +431,7 @@ export function GameTable() {
           {v.phase.startsWith('WAITING') ? (myTurn ? <b className="you">{t('your_turn')}</b> : <span>{t('turn_of')} <b>{currentName}</b></span>) : null}
         </div>
 
+        <SoundFloats />
         <TurnFlash on={myTurn && v.phase.startsWith('WAITING')} />
         {historySeat !== null && <HistoryBar v={v} seat={historySeat} onClose={() => set({ historySeat: null })} />}
 

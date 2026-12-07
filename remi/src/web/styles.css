@@ -604,3 +604,15 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
 .table-root .tb-btn.media-btn { height: max(54px, calc(36px / var(--fit, 1))); min-width: max(54px, calc(36px / var(--fit, 1))); font-size: max(24px, calc(21px / var(--fit, 1))); border-width: 2px; }
 .table-root .tb-btn.media-btn.on { box-shadow: 0 0 0 2px #7ff0a6, 0 0 14px rgba(95,211,138,.8); }
 .tb-btn:active { transform: scale(.94); }
+
+/* ===== sound reactions ===== */
+.sound-menu { position: absolute; top: calc(100% + 8px); right: 120px; z-index: 45; background: var(--panel); border: 1px solid var(--gold-2); border-radius: 14px; padding: 10px; box-shadow: var(--shadow); width: max(330px, calc(300px / var(--fit, 1))); }
+.sm-head { color: var(--gold); font-weight: 800; margin-bottom: 8px; font-size: max(15px, calc(13px / var(--fit, 1))); }
+.sm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sm-grid button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: linear-gradient(180deg, var(--wood-3), var(--wood-2)); touch-action: manipulation; }
+.sm-grid .e { font-size: max(34px, calc(28px / var(--fit, 1))); line-height: 1.1; } .sm-grid .l { font-size: max(12px, calc(11px / var(--fit, 1))); color: #f3e6c8; }
+.sm-grid button.used { opacity: .35; filter: grayscale(1); cursor: default; } .sm-grid .u { position: absolute; top: 2px; right: 6px; color: #7ff0a6; font-weight: 900; }
+.sound-float { position: absolute; top: 46%; z-index: 58; pointer-events: none; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); animation: sound-float 2.6s ease-out forwards; }
+.sound-float .e { font-size: 150px; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+.sound-float .n { margin-top: 4px; background: rgba(0,0,0,.65); color: #ffe7a6; font-weight: 800; font-size: 22px; padding: 2px 14px; border-radius: 999px; }
+@keyframes sound-float { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.3); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 30% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); } 45% { transform: translate(-50%, -50%) rotate(6deg); } 60% { transform: translate(-50%, -55%) rotate(0); opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -120%) scale(.9); } }

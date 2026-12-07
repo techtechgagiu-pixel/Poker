@@ -108,3 +108,40 @@ export function updateAmbient() {
   (ambientNode as any).kind = s.ambient;
 }
 useStore.subscribe((st, prev) => { if (st.settings !== prev.settings) updateAmbient(); });
+
+/** Synthesized sound reactions (👏 😂 🐔 🥁 🎺 🎉 💥 😘). */
+function voice(o: { f: number; f2?: number; dur: number; v: number; delay?: number; type?: OscillatorType; lp?: number; vib?: number }) {
+  const c = ac(); const t = c.currentTime + (o.delay ?? 0);
+  const osc = c.createOscillator(); osc.type = o.type ?? 'sawtooth';
+  osc.frequency.setValueAtTime(o.f, t); if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.v, t + 0.02);
+  g.gain.setValueAtTime(o.v, t + Math.max(0.03, o.dur - 0.08)); g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+  let node: AudioNode = osc;
+  if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; node.connect(f); node = f; }
+  if (o.vib) { const l = c.createOscillator(); l.frequency.value = o.vib; const lg = c.createGain(); lg.gain.value = o.f * 0.03; l.connect(lg).connect(osc.frequency); l.start(t); l.stop(t + o.dur + 0.05); }
+  node.connect(g).connect(master!); osc.start(t); osc.stop(t + o.dur + 0.05);
+}
+function burst(o: { dur: number; v: number; delay?: number; hp?: number; lp?: number }) {
+  const c = ac(); const t = c.currentTime + (o.delay ?? 0);
+  const src = c.createBufferSource(); src.buffer = noiseBuffer(c, o.dur + 0.05);
+  let node: AudioNode = src;
+  if (o.hp) { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = o.hp; node.connect(f); node = f; }
+  if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; node.connect(f); node = f; }
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+  node.connect(g).connect(master!); src.start(t); src.stop(t + o.dur + 0.05);
+}
+export function playReaction(id: string) {
+  const v = vol('sfx'); if (v <= 0.001) return;
+  try {
+    switch (id) {
+      case 'clap': for (let i = 0; i < 26; i++) burst({ dur: 0.05, v: (0.25 + Math.random() * 0.3) * v, delay: Math.random() * 1.6, hp: 900 + Math.random() * 600, lp: 3500 }); break;
+      case 'laugh': [0, 0.18, 0.36, 0.54, 0.72].forEach((d, i) => voice({ f: 420 - i * 25, f2: 330 - i * 25, dur: 0.14, v: 0.22 * v, delay: d, lp: 1600, vib: 30 })); break;
+      case 'chicken': [0, 0.12, 0.24].forEach((d) => voice({ f: 700, f2: 950, dur: 0.09, v: 0.18 * v, delay: d, type: 'square', lp: 2200 })); voice({ f: 900, f2: 520, dur: 0.5, v: 0.2 * v, delay: 0.4, type: 'square', lp: 2000, vib: 14 }); break;
+      case 'drum': voice({ f: 160, f2: 50, dur: 0.18, v: 0.6 * v, type: 'sine' }); voice({ f: 200, f2: 60, dur: 0.2, v: 0.6 * v, type: 'sine', delay: 0.22 }); burst({ dur: 0.9, v: 0.35 * v, delay: 0.5, hp: 6000 }); voice({ f: 160, f2: 50, dur: 0.2, v: 0.5 * v, type: 'sine', delay: 0.5 }); break;
+      case 'sad': [[311, 0], [294, 0.45], [277, 0.9]].forEach(([f, d]) => voice({ f, dur: 0.42, v: 0.25 * v, delay: d, lp: 1100 })); voice({ f: 262, f2: 240, dur: 1.3, v: 0.25 * v, delay: 1.35, lp: 1100, vib: 6 }); break;
+      case 'fanfare': [[523, 0, 0.14], [523, 0.16, 0.14], [523, 0.32, 0.14], [659, 0.48, 0.3], [784, 0.82, 0.7]].forEach(([f, d, du]) => { voice({ f, dur: du, v: 0.22 * v, delay: d, lp: 2600 }); voice({ f: f * 1.5, dur: du, v: 0.08 * v, delay: d, lp: 2600 }); }); break;
+      case 'boom': voice({ f: 120, f2: 28, dur: 1.2, v: 0.8 * v, type: 'sine' }); burst({ dur: 1.4, v: 0.6 * v, lp: 600 }); break;
+      case 'kiss': burst({ dur: 0.05, v: 0.5 * v, hp: 1500 }); voice({ f: 900, f2: 1900, dur: 0.18, v: 0.15 * v, type: 'sine', delay: 0.03 }); break;
+    }
+  } catch { /* audio unavailable */ }
+}

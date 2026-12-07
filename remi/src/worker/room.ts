@@ -1,3 +1,4 @@
+import { SOUND_IDS } from '../shared/sounds';
 /**
  * RemiRoom — one Durable Object per private room. Single-threaded, authoritative.
  * WebSocket Hibernation API + a single alarm drive timers, bots and countdowns.
@@ -28,6 +29,8 @@ interface Member {
   away?: boolean;
   /** the player left the table on purpose: remove them from the room when their socket closes */
   left?: boolean;
+  /** sound reactions already used in a match (once each per match) */
+  sounds?: { match: number; ids: string[] };
 }
 
 interface RoomData {
@@ -334,6 +337,20 @@ export class RemiRoom extends DurableObject<Env> {
         const text = msg.t === 'chat' ? String(msg.text ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200) : String(msg.emoji ?? '').slice(0, 8);
         if (!text) return false;
         r.chat.push({ id: ++r.chatSeq, pid: m.pid, name: m.name, text, ts: now, kind: msg.t === 'chat' ? 'text' : 'reaction' });
+        if (r.chat.length > 60) r.chat.splice(0, r.chat.length - 60);
+        return true;
+      }
+      case 'sound': {
+        const id = String((msg as any).id ?? '');
+        if (!SOUND_IDS.includes(id)) throw new GameError('bad_sound');
+        if (r.status !== 'PLAYING' && r.status !== 'FINISHED') throw new GameError('sound_in_game_only');
+        const now = Date.now();
+        m.chatTimes = m.chatTimes.filter((x) => now - x < 10000);
+        if (m.chatTimes.length >= 6) throw new GameError('rate_limited');
+        if (!m.sounds || m.sounds.match !== r.matchNo) m.sounds = { match: r.matchNo, ids: [] };
+        if (m.sounds.ids.includes(id)) throw new GameError('sound_used');
+        m.sounds.ids.push(id); m.chatTimes.push(now);
+        r.chat.push({ id: ++r.chatSeq, pid: m.pid, name: m.name, text: id, ts: now, kind: 'sound' });
         if (r.chat.length > 60) r.chat.splice(0, r.chat.length - 60);
         return true;
       }
@@ -838,7 +855,7 @@ export class RemiRoom extends DurableObject<Env> {
     const r = this.room!;
     const seat = r.gameSeatPids.indexOf(m.pid);
     const room = this.roomView();
-    this.send(ws, { t: 'room', room, you: { pid: m.pid, role: m.role, seat: seat >= 0 ? seat : null, isHost: r.hostPid === m.pid } });
+    this.send(ws, { t: 'room', room, you: { pid: m.pid, role: m.role, seat: seat >= 0 ? seat : null, isHost: r.hostPid === m.pid, soundsUsed: m.sounds?.match === r.matchNo ? m.sounds.ids : [] } });
     const view = this.viewFor(seat >= 0 ? seat : null);
     this.send(ws, { t: 'game', view, rack: r.racks[m.pid] ?? null });
   }
@@ -849,7 +866,7 @@ export class RemiRoom extends DurableObject<Env> {
     for (const ws of this.ctx.getWebSockets()) {
       const pid = this.pidOf(ws); const m = this.member(pid); if (!m) continue;
       const seat = r.gameSeatPids.indexOf(m.pid);
-      this.send(ws, { t: 'room', room, you: { pid: m.pid, role: m.role, seat: seat >= 0 ? seat : null, isHost: r.hostPid === m.pid } });
+      this.send(ws, { t: 'room', room, you: { pid: m.pid, role: m.role, seat: seat >= 0 ? seat : null, isHost: r.hostPid === m.pid, soundsUsed: m.sounds?.match === r.matchNo ? m.sounds.ids : [] } });
       const view = this.viewFor(seat >= 0 ? seat : null);
       this.send(ws, { t: 'game', view });
     }

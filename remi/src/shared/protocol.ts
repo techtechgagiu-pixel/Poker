@@ -9,7 +9,7 @@ export interface PublicMember {
   seat: number | null; botControlled: boolean; mic: boolean; cam: boolean; registered: boolean; autoplay: boolean; away: boolean; queued: boolean; queuePos: number;
 }
 
-export interface ChatMsg { id: number; pid: string; name: string; text: string; ts: number; kind: 'text' | 'reaction' | 'system' }
+export interface ChatMsg { id: number; pid: string; name: string; text: string; ts: number; kind: 'text' | 'reaction' | 'system' | 'sound' }
 
 export interface VoteState { kind: 'pause' | 'resume' | 'save' | 'draw'; by: string; yes: string[]; needed: string[]; deadline: number }
 
@@ -55,6 +55,7 @@ export type ClientMsg =
   | { t: 'start' }
   | { t: 'chat'; text: string }
   | { t: 'react'; emoji: string }
+  | { t: 'sound'; id: string }
   | { t: 'rack'; layout: (number | null)[]; rows?: number }
   | { t: 'nextReady' }
   | { t: 'addChips' }
@@ -75,7 +76,7 @@ export type ClientMsg =
 export interface Hint { kind: string; tiles: number[]; text: string }
 
 export type ServerMsg =
-  | { t: 'room'; room: RoomView; you: { pid: string; role: 'player' | 'spectator'; seat: number | null; isHost: boolean } }
+  | { t: 'room'; room: RoomView; you: { pid: string; role: 'player' | 'spectator'; seat: number | null; isHost: boolean; soundsUsed?: string[] } }
   | { t: 'game'; view: GameView | null; rack?: (number | null)[] | null }
   | { t: 'err'; code: string; aid?: string }
   | { t: 'ack'; aid: string }
