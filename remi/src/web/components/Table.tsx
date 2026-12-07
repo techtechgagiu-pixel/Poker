@@ -136,18 +136,20 @@ function ghostTile(html: string) {
   return el;
 }
 
-function DiscardStack({ seat, v, x, y, mine, eligible, onOpen, open, name, onTake }: { seat: number; v: GameView; x: number; y: number; mine: boolean; eligible: boolean; onOpen: () => void; open: boolean; name: string; onTake: (slot: number | null) => void }) {
+function DiscardStack({ seat, v, x, y, mine, eligible, onOpen, open, name, onTake, target }: { seat: number; v: GameView; x: number; y: number; mine: boolean; eligible: boolean; target?: boolean; onOpen: () => void; open: boolean; name: string; onTake: (slot: number | null) => void }) {
   const topRef = useRef<HTMLDivElement>(null);
   const drag = useTableDrag(eligible, () => ghostTile(topRef.current?.innerHTML ?? ''), (slot) => { if (slot !== null) onTake(slot); });
   const pile = v.discards[seat] ?? [];
   const top = pile.at(-1);
   const layers = Math.min(3, Math.max(0, pile.length - 1));
   return (
-    <button className={`discard-stack ${eligible ? 'eligible' : ''} ${open ? 'open' : ''} ${v.pass.active ? 'pass-locked' : ''}`} style={{ left: x, top: y }}
+    <button className={`discard-stack ${eligible ? 'eligible' : ''} ${target ? 'target' : ''} ${open ? 'open' : ''} ${v.pass.active ? 'pass-locked' : ''}`} style={{ left: x, top: y }}
       data-drop={mine ? 'discard' : undefined} onClick={onOpen} aria-label={`${name}: ${pile.length}`} data-nav="discard" data-seat={seat} {...drag}>
       {Array.from({ length: layers }, (_, i) => <div key={i} className="layer" style={{ transform: `translate(${(i + 1) * 2}px, ${(i + 1) * -2}px)` }} />)}
       {top !== undefined ? <div ref={topRef} className="top-wrap"><Tile key={top} id={top} joker={v.joker} w={58} h={80} className="top land" /></div> : <div className="empty-slot">{mine ? '⇣' : ''}</div>}
       <span className="count">{pile.length}</span>
+      {target && <span className="stack-hint drop">{useStore.getState().settings.lang === 'en' ? 'Discard here ⇘' : 'Aruncă aici ⇘'}</span>}
+      {eligible && <span className="stack-hint take">{useStore.getState().settings.lang === 'en' ? 'You may take' : 'Poți lua'}</span>}
     </button>
   );
 }
@@ -172,7 +174,7 @@ function HistoryBar({ v, seat, onClose }: { v: GameView; seat: number; onClose: 
 }
 
 const SPOT_POS = (w: number, h: number, z = 1) => ({
-  avatar: { bottom: [150, h - 150], right: [w - 95 * z, h * 0.42], top: [w / 2, 95 * z], left: [95 * z, h * 0.42] } as Record<Spot, number[]>,
+  avatar: { bottom: [150, h - 150], right: [w - 95 * z, h * 0.42], top: [w / 2 - 110, 95 * z], left: [95 * z, h * 0.42] } as Record<Spot, number[]>,
 });
 
 export function GameTable() {
@@ -329,15 +331,15 @@ export function GameTable() {
   const cy = Math.min(Math.max((feltTop + feltBottom) / 2, zf > 1 ? topBottom + 64 * zf : 0), feltBottom - 64 * zf - 30);
   const discardSpot = (sp: Spot, count: number): [number, number] => {
     if (count === 2) return sp === 'bottom' ? [cx + 300, cy + 10] : [cx - 380, cy - 10];
-    if (count === 3) return ({ bottom: [Wc - 440, feltBottom - 120], right: [cx - 300, feltTop + 112], left: [380, feltBottom - 120], top: [0, 0] } as any)[sp];
+    if (count === 3) return ({ bottom: [Wc - 330, feltBottom - 116], right: [cx - 300, feltTop + 112], left: [380, feltBottom - 120], top: [0, 0] } as any)[sp];
     // top stacks sit below the discard-history bar so every stack stays clickable while it is open
-    return ({ bottom: [Wc - 440, feltBottom - 120], right: [Wc - 440, feltTop + 112], top: [380, feltTop + 112], left: [380, feltBottom - 120] } as Record<Spot, [number, number]>)[sp];
+    return ({ bottom: [Wc - 330, feltBottom - 116], right: [Wc - 330, feltTop + 112], top: [380, feltTop + 112], left: [380, feltBottom - 120] } as Record<Spot, [number, number]>)[sp];
   };
   const activeCount = Object.keys(spots).length;
   const currentName = v.seats[v.current]?.name;
 
   return (
-    <div style={{ ['--z' as any]: zf, ['--fit' as any]: fit.s }} className={`table-root ${cfg.training ? 'joker-hints' : ''} zoom-${settings.tableZoom ?? 1} theme-${settings.theme} ${qualityClass} ${settings.highContrast ? 'hc' : ''} ${settings.reducedMotion || settings.skipAnim ? 'rm' : ''}`}>
+    <div style={{ ['--z' as any]: zf, ['--fit' as any]: fit.s }} className={`table-root ${myTurn && v.phase.startsWith('WAITING') ? 'my-turn' : ''} ${cfg.training ? 'joker-hints' : ''} zoom-${settings.tableZoom ?? 1} theme-${settings.theme} ${qualityClass} ${settings.highContrast ? 'hc' : ''} ${settings.reducedMotion || settings.skipAnim ? 'rm' : ''}`}>
       <div className="table-canvas" ref={canvas} style={{ width: Wc, height: H, transform: `translate(calc(-50% + ${fit.ox}px), calc(-50% + ${fit.oy}px)) scale(${fit.s})` }}>
         <div className="wood-frame" />
         <div className="felt" style={{ top: feltTop, bottom: meH }}><div className="felt-logo">Gagiu's<br />WorkArt</div></div>
@@ -394,7 +396,7 @@ export function GameTable() {
           const seat = +seatStr;
           const [x, y] = discardSpot(sp, activeCount);
           const eligible = !!me && me.canTakeDiscard && me.discardFrom === seat;
-          return <DiscardStack key={seat} seat={seat} v={v} x={x} y={y} mine={me?.seat === seat} eligible={eligible} name={v.seats[seat].name}
+          return <DiscardStack key={seat} seat={seat} v={v} x={x} y={y} mine={me?.seat === seat} eligible={eligible} target={me?.seat === seat && canDiscard} name={v.seats[seat].name}
             onTake={(slot) => { if (!canTake) return; pendingDrop.slot = slot; pendingDrop.at = Date.now(); doTake(); }}
             open={historySeat === seat} onOpen={() => set({ historySeat: historySeat === seat ? null : seat })} />;
         })}
@@ -427,6 +429,7 @@ export function GameTable() {
           {v.phase.startsWith('WAITING') ? (myTurn ? <b className="you">{t('your_turn')}</b> : <span>{t('turn_of')} <b>{currentName}</b></span>) : null}
         </div>
 
+        <TurnFlash on={myTurn && v.phase.startsWith('WAITING')} />
         {historySeat !== null && <HistoryBar v={v} seat={historySeat} onClose={() => set({ historySeat: null })} />}
 
         {/* local player area */}
@@ -608,14 +611,26 @@ export function MediaButtons() {
   const [diag, setDiag] = useState(false);
   if (you.role !== 'player' || (!room.config.voice && !room.config.video)) return null;
   const load = () => import('../media');
+  useEffect(() => { load().catch(() => null); }, []); // preload so the first tap reacts at once
   return (
     <>
       <button className="tb-btn" data-toggle="mediadiag" onClick={() => setDiag((x) => !x)} title="Diagnostic" aria-label="Diagnostic" data-nav="btn">🩺</button>
       {diag && <MediaDiag onClose={() => setDiag(false)} />}
-      {room.config.voice && <button className={`tb-btn ${micOn ? 'on' : ''}`} onClick={async () => (await load()).toggleMic()} title="Microfon" data-nav="btn"><span className={micOn ? '' : 'off'}>🎤</span></button>}
-      {room.config.video && <button className={`tb-btn ${camOn ? 'on' : ''}`} onClick={async () => (await load()).toggleCam()} title="Cameră" data-nav="btn"><span className={camOn ? '' : 'off'}>📷</span></button>}
+      {room.config.voice && <button className={`tb-btn media-btn ${micOn ? 'on' : ''}`} onClick={async () => (await load()).toggleMic()} title="Microfon" data-nav="btn"><span className={micOn ? '' : 'off'}>🎤</span></button>}
+      {room.config.video && <button className={`tb-btn media-btn ${camOn ? 'on' : ''}`} onClick={async () => (await load()).toggleCam()} title="Cameră" data-nav="btn"><span className={camOn ? '' : 'off'}>📷</span></button>}
     </>
   );
+}
+
+/** Big, short-lived "your turn" sign so nobody misses the start of their turn. */
+function TurnFlash({ on }: { on: boolean }) {
+  const en = useStore((s) => s.settings.lang) === 'en';
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!on) { setShow(false); return; }
+    setShow(true); const id = setTimeout(() => setShow(false), 1600); return () => clearTimeout(id);
+  }, [on]);
+  return show ? <div className="turn-flash" aria-live="assertive">{en ? 'YOUR TURN!' : 'E RÂNDUL TĂU!'}</div> : null;
 }
 
 function LastMoveButton({ v }: { v: GameView }) {

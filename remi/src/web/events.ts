@@ -52,7 +52,7 @@ export function onGameView(prev: GameView | null, v: GameView | null, serverRack
     if (document.visibilityState === 'hidden' && 'Notification' in window && Notification.permission === 'granted') {
       try { new Notification('Remi', { body: st.settings.lang === 'ro' ? 'Este rândul tău!' : 'Your turn!', tag: 'turn' }); } catch { /* ignore */ }
     }
-    if (navigator.vibrate) try { navigator.vibrate(60); } catch { /* ignore */ }
+    if (navigator.vibrate) try { navigator.vibrate([90, 60, 90]); } catch { /* ignore */ }
   }
   if (v.me && st.hints.length && prev.me && prev.me.hand.length !== v.me.hand.length) st.set({ hints: [] });
 }
