@@ -632,3 +632,10 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
 @keyframes smash-text { 0% { transform: translate(-50%, -50%) scale(0) rotate(-8deg); } 70% { transform: translate(-50%, -50%) scale(1.15) rotate(3deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(-2deg); } }
 @keyframes smash-shake { 0%,100% { transform: none; } 20% { transform: translate(-14px, 8px); } 40% { transform: translate(12px, -10px); } 60% { transform: translate(-8px, 6px); } 80% { transform: translate(5px, -3px); } }
 @keyframes smash-fade { to { opacity: 0; } }
+
+/* ===== toolbar: buttons sit right of the centred top player, sized to fit (set by --tbs) ===== */
+.table-root .toolbar .tb-actions { position: absolute; top: 6px; right: 26px; margin: 0; justify-content: flex-end; gap: 8px; align-items: flex-start; }
+.table-root .toolbar .tb-actions .tb-btn, .table-root .toolbar .tb-actions .tb-btn.media-btn { height: var(--tbs); min-width: var(--tbs); width: var(--tbs); padding: 0; font-size: calc(var(--tbs) * .5); border-radius: calc(var(--tbs) * .26); }
+.table-root .toolbar .tb-actions .tb-pill { height: var(--tbs); min-width: calc(var(--tbs) * 2.2); padding: 0 calc(var(--tbs) * .14); font-size: calc(var(--tbs) * .4); border-radius: calc(var(--tbs) * .26); gap: 2px; }
+.table-root .toolbar .tb-actions .tb-btn svg { width: calc(var(--tbs) * .46); height: calc(var(--tbs) * .46); }
+.tb-sep { opacity: .5; margin: 0 4px; }

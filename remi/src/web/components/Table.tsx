@@ -176,7 +176,7 @@ function HistoryBar({ v, seat, onClose }: { v: GameView; seat: number; onClose: 
 }
 
 const SPOT_POS = (w: number, h: number, z = 1) => ({
-  avatar: { bottom: [150, h - 150], right: [w - 95 * z, h * 0.42], top: [w / 2 - 110, 95 * z], left: [95 * z, h * 0.42] } as Record<Spot, number[]>,
+  avatar: { bottom: [150, h - 150], right: [w - 95 * z, h * 0.42], top: [w / 2, 95 * z], left: [95 * z, h * 0.42] } as Record<Spot, number[]>,
 });
 
 export function GameTable() {
@@ -338,6 +338,12 @@ export function GameTable() {
     return ({ bottom: [Wc - 330, feltBottom - 116], right: [Wc - 330, feltTop + 112], top: [380, feltTop + 112], left: [380, feltBottom - 120] } as Record<Spot, [number, number]>)[sp];
   };
   const activeCount = Object.keys(spots).length;
+  // toolbar buttons live to the right of the top player's badge and share that space; as big as fits (about 44px on screen)
+  const tbLeft = cx + 112 * zf;
+  const isPlayer = you.role === 'player';
+  const tbUnits = (isPlayer && cfg.voice ? 1 : 0) + (isPlayer && cfg.video ? 1 : 0) + (room.status === 'PLAYING' || room.status === 'FINISHED' ? 1 : 0) + (cfg.chat ? 1 : 0) + 2.2 + 3;
+  const tbCount = Math.ceil(tbUnits);
+  const tbSize = Math.max(40, Math.min(44 / fit.s, (Wc - 26 - tbLeft - 8 * (tbCount - 1)) / tbUnits));
   const currentName = v.seats[v.current]?.name;
 
   return (
@@ -353,13 +359,11 @@ export function GameTable() {
             <b>{t('lobby')} {room.code}</b>
             <span>{t('round')} {v.round} · {t('opt_startScore')}: {cfg.startingScore}{cfg.training ? ' · ' + t('training_title') : ''}</span>
           </div>
-          <div className="tb-actions">
-            <LastMoveButton v={v} />
+          <div className="tb-actions" style={{ left: tbLeft, ['--tbs' as any]: `${tbSize}px` }}>
             <MediaButtons />
             <SoundButton />
             {cfg.chat && <button className="tb-btn" data-toggle="chat" onClick={() => setChatOpen((x) => !x)} aria-label={t('chat')} data-nav="btn">💬<ChatBadge /></button>}
-            <button className="tb-pill btn" data-toggle="people" onClick={() => setPeopleOpen((x) => !x)} title={t('players')} aria-label={t('players')}>👥 {room.members.filter((m) => m.role === 'player').length}</button>
-            <button className="tb-pill btn" data-toggle="people" onClick={() => setPeopleOpen((x) => !x)} title={t('spectators')} aria-label={t('spectators')}>👁 {room.members.filter((m) => m.role === 'spectator').length}</button>
+            <button className="tb-pill btn" data-toggle="people" onClick={() => setPeopleOpen((x) => !x)} title={`${t('players')} / ${t('spectators')}`} aria-label={t('players')}>👥 {room.members.filter((m) => m.role === 'player').length}<span className="tb-sep">·</span>👁 {room.members.filter((m) => m.role === 'spectator').length}</button>
             <button className="tb-btn gold zoom-btn" onClick={() => { const z = ((settings.tableZoom ?? 1) % 3 + 1) as 1 | 2 | 3; useStore.getState().setSettings({ tableZoom: z }); useRack.setState({ layout: reshape(useRack.getState().layout, settings.rackRows) }); }} title={t('table_zoom')} aria-label={t('table_zoom')} data-nav="btn">🔍<small>{settings.tableZoom ?? 1}</small></button>
             <button className="tb-btn gold" onClick={toggleFs} aria-label={t('fullscreen')} title={t('fullscreen')} data-nav="btn">{fs ? <IconMin /> : <IconMax />}</button>
             <button className="tb-btn" data-toggle="settings" onClick={() => setSettingsOpen((x) => !x)} aria-label={t('btn_settings')} data-nav="btn">⚙</button>
@@ -504,9 +508,11 @@ function TableMenu({ v, cfg }: { v: GameView; cfg: RoomConfig }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   useClickOutside(wrap, () => setOpen(false), undefined, open);
+  const [diag, setDiag] = useState(false);
   const pick = (kind: 'pause' | 'resume' | 'draw' | 'save') => { send({ t: 'vote', kind }); setOpen(false); };
   return (
     <div className="table-menu" ref={wrap}>
+      {diag && <MediaDiag onClose={() => setDiag(false)} />}
       <button className="small-btn" onClick={() => setOpen(!open)} data-nav="btn" aria-expanded={open}>☰ {t('lobby')}</button>
       {open && (
         <div className="table-menu-pop" role="menu">
@@ -514,6 +520,8 @@ function TableMenu({ v, cfg }: { v: GameView; cfg: RoomConfig }) {
           {cfg.drawVote !== false && <button onClick={() => pick('draw')}>🤝 {t('request_draw')}</button>}
           <div className="menu-chips"><AddChips /></div>
           <button onClick={() => pick('save')}>💾 {t('save_match')}</button>
+          <button onClick={() => { useStore.getState().set({ replayKey: Date.now() }); setOpen(false); }}>⟲ {t('last_move')}</button>
+          <button onClick={() => { setDiag(true); setOpen(false); }}>🩺 Diagnostic cameră / microfon</button>
           <button onClick={() => { if (confirm(t('leave_seat_confirm'))) { send({ t: 'leaveSeat' }); setOpen(false); } }}>🚪 {t('leave_seat_match')}</button>
         </div>
       )}
@@ -613,14 +621,11 @@ export function MediaButtons() {
   const room = useStore((s) => s.room)!;
   const you = useStore((s) => s.you)!;
   const { micOn, camOn } = useMedia();
-  const [diag, setDiag] = useState(false);
   if (you.role !== 'player' || (!room.config.voice && !room.config.video)) return null;
   const load = () => import('../media');
   useEffect(() => { load().catch(() => null); }, []); // preload so the first tap reacts at once
   return (
     <>
-      <button className="tb-btn" data-toggle="mediadiag" onClick={() => setDiag((x) => !x)} title="Diagnostic" aria-label="Diagnostic" data-nav="btn">🩺</button>
-      {diag && <MediaDiag onClose={() => setDiag(false)} />}
       {room.config.voice && <button className={`tb-btn media-btn ${micOn ? 'on' : ''}`} onClick={async () => (await load()).toggleMic()} title="Microfon" data-nav="btn"><span className={micOn ? '' : 'off'}>🎤</span></button>}
       {room.config.video && <button className={`tb-btn media-btn ${camOn ? 'on' : ''}`} onClick={async () => (await load()).toggleCam()} title="Cameră" data-nav="btn"><span className={camOn ? '' : 'off'}>📷</span></button>}
     </>
@@ -638,12 +643,6 @@ function TurnFlash({ on }: { on: boolean }) {
   return show ? <div className="turn-flash" aria-live="assertive">{en ? 'YOUR TURN!' : 'E RÂNDUL TĂU!'}</div> : null;
 }
 
-function LastMoveButton({ v }: { v: GameView }) {
-  const t = useT();
-  const set = useStore((s) => s.set);
-  const has = v.events.some((e) => ['discard', 'draw_discard', 'draw_pile', 'pass', 'atu', 'close'].includes(e.type));
-  return <button className="tb-btn" disabled={!has} onClick={() => set({ replayKey: Date.now() })} title={t('last_move')} data-nav="btn">⟲</button>;
-}
 
 /** Purely visual replay of the last public event (never touches game state). */
 function ReplayLayer({ v, discardSpot, avatar, centre }: { v: GameView; spots: Record<number, Spot>; discardSpot: (s: number) => number[]; avatar: (s: number) => number[]; centre: [number, number] }) {
