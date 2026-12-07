@@ -9,6 +9,7 @@ import { isRealJoker, tileFace } from '../../engine/tiles';
 import { findClose } from '../../engine/bot';
 import { passActivatorMustJoker } from '../../engine/game';
 import { SoundButton, SoundFloats } from './SoundReactions';
+import { HammerSmash } from './Hammer';
 import { detectWins, chooseWin } from '../../engine/validator';
 import type { GameView } from '../../engine/view';
 import type { RoomConfig } from '../../engine/config';
@@ -432,6 +433,7 @@ export function GameTable() {
         </div>
 
         <SoundFloats />
+        <HammerSmash />
         <TurnFlash on={myTurn && v.phase.startsWith('WAITING')} />
         {historySeat !== null && <HistoryBar v={v} seat={historySeat} onClose={() => set({ historySeat: null })} />}
 

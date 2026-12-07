@@ -145,3 +145,14 @@ export function playReaction(id: string) {
     }
   } catch { /* audio unavailable */ }
 }
+
+/** Hammer hit + breaking glass. */
+export function playSmash() {
+  const v = vol('sfx'); if (v <= 0.001) return;
+  try {
+    voice({ f: 140, f2: 35, dur: 0.5, v: 0.9 * v, type: 'sine', delay: 0.45 });
+    burst({ dur: 0.25, v: 0.7 * v, lp: 900, delay: 0.45 });
+    burst({ dur: 0.9, v: 0.45 * v, hp: 3500, delay: 0.47 });
+    for (let i = 0; i < 18; i++) voice({ f: 2500 + Math.random() * 4500, dur: 0.05 + Math.random() * 0.12, v: 0.08 * v, type: 'sine', delay: 0.5 + Math.random() * 0.8 });
+  } catch { /* audio unavailable */ }
+}

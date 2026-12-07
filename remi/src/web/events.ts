@@ -1,3 +1,4 @@
+import { isRealJoker } from '../engine/tiles';
 /** Reacts to authoritative view changes: rack reconciliation, sounds, notifications. */
 import type { GameView } from '../engine/view';
 import { useStore } from './store';
@@ -40,7 +41,7 @@ export function onGameView(prev: GameView | null, v: GameView | null, serverRack
   if (!prev || prev.round !== v.round) { if (v.round > 0) sfx('draw'); st.set({ historySeat: null, hints: [] }); return; }
   const newEvents = v.events.filter((e) => !prev.events.some((p) => p.n === e.n));
   for (const e of newEvents) {
-    if (e.type === 'discard') sfx('discard');
+    if (e.type === 'discard') { sfx('discard'); if (v.me && e.seat === v.me.seat && e.tile !== undefined && isRealJoker(e.tile, v.joker)) import('./components/Hammer').then((h) => setTimeout(h.smashScreen, 250)).catch(() => null); }
     else if (e.type === 'draw_pile' || e.type === 'draw_discard') sfx('draw');
     else if (e.type === 'pass') sfx('pass');
     else if (e.type === 'atu') sfx('atu');

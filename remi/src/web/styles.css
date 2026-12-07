@@ -616,3 +616,19 @@ body.tile-dragging .table-root .discard-stack.drop-hot { transform: scale(calc(v
 .sound-float .e { font-size: 150px; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
 .sound-float .n { margin-top: 4px; background: rgba(0,0,0,.65); color: #ffe7a6; font-weight: 800; font-size: 22px; padding: 2px 14px; border-radius: 999px; }
 @keyframes sound-float { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.3); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 30% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); } 45% { transform: translate(-50%, -50%) rotate(6deg); } 60% { transform: translate(-50%, -55%) rotate(0); opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -120%) scale(.9); } }
+
+/* ===== hammer smash when you throw the joker away ===== */
+.smash { position: absolute; inset: 0; z-index: 70; cursor: pointer; animation: smash-shake .45s .45s; }
+.smash-hammer { position: absolute; left: 50%; top: 50%; font-size: 260px; line-height: 1; transform-origin: 85% 85%; animation: hammer-swing .55s cubic-bezier(.6,0,.9,.4) forwards, smash-fade .5s 3.6s forwards; filter: drop-shadow(0 10px 14px rgba(0,0,0,.6)); }
+@keyframes hammer-swing { 0% { transform: translate(10%, -120%) rotate(70deg); opacity: 0; } 30% { opacity: 1; } 82% { transform: translate(-60%, -80%) rotate(-25deg); } 100% { transform: translate(-60%, -78%) rotate(-15deg); } }
+.smash-cracks { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; animation: cracks-in .12s .45s forwards, smash-fade .5s 3.6s forwards; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.35), rgba(255,255,255,.06) 18%, transparent 45%); }
+.smash-cracks path, .smash-cracks polygon { fill: none; stroke: rgba(255,255,255,.92); stroke-width: .35; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #000); }
+.smash-cracks path, .smash-cracks polygon { stroke-width: 2.4px; }
+.smash-text { position: absolute; left: 50%; top: 74%; transform: translate(-50%, -50%) scale(0); text-align: center; font-weight: 900; font-size: 70px; color: #ffe7a6; white-space: nowrap;
+  background: rgba(20,0,0,.72); padding: 6px 34px 10px; border-radius: 22px; border: 3px solid #ff5b5b;
+  text-shadow: 0 4px 0 #6b0b0b, 0 0 24px rgba(255,60,60,.9); animation: smash-text .4s .6s forwards, smash-fade .5s 3.6s forwards; }
+.smash-text small { display: block; font-size: 30px; color: #fff; text-shadow: 0 2px 4px #000; }
+@keyframes cracks-in { to { opacity: 1; } }
+@keyframes smash-text { 0% { transform: translate(-50%, -50%) scale(0) rotate(-8deg); } 70% { transform: translate(-50%, -50%) scale(1.15) rotate(3deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(-2deg); } }
+@keyframes smash-shake { 0%,100% { transform: none; } 20% { transform: translate(-14px, 8px); } 40% { transform: translate(12px, -10px); } 60% { transform: translate(-8px, 6px); } 80% { transform: translate(5px, -3px); } }
+@keyframes smash-fade { to { opacity: 0; } }
